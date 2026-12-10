@@ -200,9 +200,9 @@ footer { background: #111827; color: #d1d5db; margin-top: 40px; }
 .number-list { list-style: decimal; padding-left: 22px; color: #374151; }
 .number-list li { padding: 4px 0; }
 /* Demo box + FAQ */
-.demo-box { border: 1.5px dashed var(--line); border-radius: 12px; padding: 16px; margin-top: 20px; background: #f8f7ff; }
-.demo-box h3 { margin-bottom: 6px; }
-.demo-box p { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
+.visitor-box, .demo-box { border: 1.5px dashed var(--line); border-radius: 12px; padding: 16px; margin-top: 20px; background: #f8f7ff; }
+.visitor-box h3, .demo-box h3 { margin-bottom: 6px; }
+.visitor-box p, .demo-box p { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
 .faq { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; background: #fff; }
 .faq summary { font-weight: 700; cursor: pointer; }
 .faq p { margin-top: 8px; color: #374151; }
@@ -275,3 +275,34 @@ body.drawer-open { overflow: hidden; }
   .hamburger { display: flex; }
   .nav { gap: 12px; }
 }
+
+/* ---------- Upload gambar produk (form jual) ---------- */
+.upload-note { font-size: .88rem; font-weight: 600; padding: 10px 12px; border-radius: 10px; margin-top: 8px; }
+.upload-note.warn { background: #fef3c7; color: #92400e; }
+.upload-note.ok { background: #dcfce7; color: #166534; }
+.upload-previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+.upload-item { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fff; }
+.upload-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; flex: none; background: #eef2ff; }
+.upload-thumb-empty { display: grid; place-items: center; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.upload-item-info { flex: 1; min-width: 0; }
+.upload-item-info b { display: block; font-size: .88rem; word-break: break-all; }
+.upload-item-info span { color: var(--muted); font-size: .82rem; }
+.upload-item-status { display: block; margin-top: 4px; color: var(--muted); font-size: .82rem; }
+.upload-progress { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.upload-progress-bar { height: 100%; background: linear-gradient(135deg, var(--indigo), var(--violet)); border-radius: 999px; transition: width .2s ease; }
+.upload-progress-total { margin-top: 8px; }
+.upload-remove { border: none; background: none; color: #dc2626; cursor: pointer; font-weight: 700; font-size: .85rem; flex: none; padding: 4px; }
+.upload-total { margin-top: 12px; }
+.upload-total-label { font-weight: 700; font-size: .92rem; }
+.upload-total-note { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+.upload-status { margin-top: 12px; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+/* ---------- Gambar listing di kartu & detail ---------- */
+.card-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.detail-gallery { border-radius: var(--radius); overflow: hidden; }
+.detail-img { width: 100%; max-height: 360px; object-fit: cover; display: block; }
+.detail-thumbs { display: flex; gap: 10px; padding: 12px; background: #fff; flex-wrap: wrap; }
+.detail-thumb { border: 2px solid var(--line); border-radius: 10px; padding: 0; cursor: pointer; background: #fff; overflow: hidden; }
+.detail-thumb.active { border-color: var(--indigo); }
+.detail-thumb img { width: 84px; height: 60px; object-fit: cover; display: block; }
+.detail-links { display: flex; gap: 10px; flex-wrap: wrap; }
