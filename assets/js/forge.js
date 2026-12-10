@@ -146,6 +146,46 @@ function forgeSaveListing(item) {
   });
 }
 
+// ---------- Baca pesanan (tabel orders) ----------
+// Dipakai halaman Pesanan Saya (pembeli) dan Pesanan Masuk (penjual)
+// supaya status pesanan terbaca di perangkat mana pun, bukan hanya di
+// perangkat tempat pesanan dibuat. Gagal dibaca = kembalikan null,
+// pemanggil memakai data yang tersimpan di akun sebagai cadangan.
+function forgeGetOrders(limit) {
+  if (!forgeConfigured()) { return Promise.resolve(null); }
+  var n = limit || 100;
+  return fetch(forgeBaseUrl() + "/rest/v1/orders?select=id,no,pembeli_nama,pembeli_email,items,total,status,tanggal,created_at&order=created_at.desc&limit=" + n, {
+    headers: {
+      "apikey": forgeAnonKey(),
+      "Authorization": "Bearer " + forgeAnonKey()
+    }
+  }).then(function (res) {
+    if (!res.ok) { throw new Error("Gagal memuat."); }
+    return res.json();
+  }).then(function (data) {
+    return Array.isArray(data) ? data : null;
+  }).catch(function () { return null; });
+}
+
+// ---------- Ubah status pesanan (tabel orders) ----------
+// Mencocokkan berdasarkan nomor pesanan (kolom no unik per pesanan).
+// Mengembalikan true kalau server menerima perubahan.
+function forgeUpdateOrderStatus(no, status) {
+  if (!forgeConfigured()) { return Promise.resolve(false); }
+  return fetch(forgeBaseUrl() + "/rest/v1/orders?no=eq." + encodeURIComponent(String(no || "")), {
+    method: "PATCH",
+    headers: {
+      "apikey": forgeAnonKey(),
+      "Authorization": "Bearer " + forgeAnonKey(),
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    },
+    body: JSON.stringify({ status: status })
+  }).then(function (res) {
+    return res.ok;
+  }).catch(function () { return false; });
+}
+
 // ---------- Simpan pesanan (tabel orders) ----------
 // Pesanan disimpan dengan email dan nama pembeli dari akun yang login.
 // Kalau penyimpanan gagal, pesanan tetap tersimpan di akun dan checkout

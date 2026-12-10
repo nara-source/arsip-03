@@ -18,10 +18,15 @@ function getCart() {
 }
 function saveCart(c) { localStorage.setItem("nara_cart", JSON.stringify(c)); updateCartCount(); }
 function addToCart(id, qty = 1) {
+  // Website adalah barang unik: satu listing cukup dibeli satu kali.
+  if (typeof naraIsListingSold === "function" && naraIsListingSold(id)) { toast("Website ini sudah terjual"); return false; }
+  if (typeof getListingById === "function" && !getListingById(id)) { return false; }
   const cart = getCart();
   const item = cart.find(i => i.id === id);
-  if (item) item.qty += qty; else cart.push({ id, qty });
+  if (item) { toast("Website ini sudah ada di keranjang"); return false; }
+  cart.push({ id, qty: 1 });
   saveCart(cart);
+  return true;
 }
 function removeFromCart(id) { saveCart(getCart().filter(i => i.id !== id)); }
 function setQty(id, qty) {
@@ -58,10 +63,11 @@ function toast(msg) {
 // ---------- Kartu listing ----------
 function badgeClass(b) { return b === "Baru" ? "badge baru" : "badge"; }
 function cardHTML(l) {
+  const sold = (typeof naraIsListingSold === "function") && naraIsListingSold(l.id);
   return `
   <article class="card">
     <a href="detail?id=${esc(l.id)}" class="card-thumb" style="background:linear-gradient(135deg, ${l.warna || "#4f46e5"}, #7c3aed)">
-      ${l.badge ? `<span class="${badgeClass(l.badge)}">${esc(l.badge)}</span>` : ""}
+      ${sold ? `<span class="badge terjual">Terjual</span>` : (l.badge ? `<span class="${badgeClass(l.badge)}">${esc(l.badge)}</span>` : "")}
       ${(l.gambar && l.gambar[0]) ? `<img class="card-img" src="${esc(l.gambar[0])}" alt="Gambar ${esc(l.nama)}" loading="lazy">` : `<span class="thumb-name">${esc(l.nama)}</span>`}
     </a>
     <div class="card-body">
@@ -75,7 +81,7 @@ function cardHTML(l) {
       </div>
       <div class="card-foot">
         <div class="price">${fmtIDR(l.harga)}${l.hargaCoret ? `<small>${fmtIDR(l.hargaCoret)}</small>` : ""}</div>
-        <button class="btn btn-primary btn-sm" data-add="${esc(l.id)}">+ Keranjang</button>
+        ${sold ? `<button class="btn btn-outline btn-sm" disabled>Sudah Terjual</button>` : `<button class="btn btn-primary btn-sm" data-add="${esc(l.id)}">+ Keranjang</button>`}
       </div>
     </div>
   </article>`;
@@ -218,10 +224,13 @@ function renderSellerPanel() {
 
   // Beranda: listing unggulan + pencarian hero
   const featured = document.getElementById("featured-grid");
-  if (featured) {
+  function renderFeatured() {
+    if (!featured) { return; }
     const unggulan = getAllListings().filter(l => l.badge === "Terlaris").concat(getAllListings().filter(l => l.badge !== "Terlaris")).slice(0, 6);
     renderCards(unggulan, featured);
   }
+  if (featured) { renderFeatured(); }
+  window.naraRerenderFeatured = renderFeatured;
   const heroSearch = document.getElementById("hero-search");
   if (heroSearch) {
     heroSearch.addEventListener("submit", e => {
@@ -260,6 +269,7 @@ function renderSellerPanel() {
       renderCards(list, katalogGrid);
     }
     [qInput, catSel, priceSel, sortSel].forEach(el => el.addEventListener("input", apply));
+    window.naraRerenderCatalog = apply;
     apply();
   }
 
@@ -295,11 +305,11 @@ function renderSellerPanel() {
         <p style="margin:10px 0"><span class="star" style="color:#d97706;font-weight:700">&#9733; ${l.rating}</span> &middot; ${l.terjual} terjual</p>
         <div><span class="price">${fmtIDR(l.harga)}</span>${l.hargaCoret ? `<span class="coret">${fmtIDR(l.hargaCoret)}</span>` : ""}</div>
         <div style="display:grid;gap:10px;margin-top:18px">
-          <button class="btn btn-amber btn-block" id="btn-beli">Beli Sekarang</button>
-          <button class="btn btn-outline btn-block" id="btn-cart">Tambah ke Keranjang</button>
+          ${((typeof naraIsListingSold === "function") && naraIsListingSold(l.id)) ? `<div class="alert" style="background:#fee2e2;color:#991b1b;border:1.5px solid #fecaca;margin:0">Website ini sudah terjual dan tidak bisa dibeli lagi.</div>` : `<button class="btn btn-amber btn-block" id="btn-beli">Beli Sekarang</button>
+          <button class="btn btn-outline btn-block" id="btn-cart">Tambah ke Keranjang</button>`}
         </div>
         <div class="trust">
-          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg> Pembayaran aman &amp; terenkripsi</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg> Pembayaran langsung ke penjual</span>
           <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg> File dikirim maks. 1x24 jam</span>
           <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg> Dukungan purna jual 7 hari</span>
         </div>
@@ -312,8 +322,10 @@ function renderSellerPanel() {
           btn.classList.add("active");
         });
       });
-      document.getElementById("btn-cart").addEventListener("click", () => { addToCart(l.id); toast("Ditambahkan ke keranjang"); });
-      document.getElementById("btn-beli").addEventListener("click", () => {
+      var _btnCart = document.getElementById("btn-cart");
+      if (_btnCart) { _btnCart.addEventListener("click", () => { if (addToCart(l.id)) { toast("Ditambahkan ke keranjang"); } }); }
+      var _btnBeli = document.getElementById("btn-beli");
+      if (_btnBeli) { _btnBeli.addEventListener("click", () => {
         // BELI wajib login. Tanpa login, simpan halaman detail ini sebagai
         // halaman terakhir lalu ke login — setelah login, user kembali ke
         // detail produk yang sama, bukan ke beranda.
@@ -327,6 +339,7 @@ function renderSellerPanel() {
         }
         addToCart(l.id); location.href = "checkout";
       });
+      }
     }
   }
 
@@ -425,10 +438,18 @@ function renderSellerPanel() {
   const cartWrap = document.getElementById("cart-wrap");
   if (cartWrap) {
     function renderCart() {
+      // Bersihkan keranjang dari listing yang sudah dihapus penjual
+      // atau sudah terjual, supaya pembeli tidak checkout barang mati.
+      var removedNote = "";
+      if (typeof naraValidateCart === "function") {
+        var removed = naraValidateCart();
+        if (removed.length) { removedNote = '<div class="alert" style="background:#fffbeb;border:1.5px solid #fde68a;color:#92400e;margin-bottom:12px">' + removed.length + ' item dihapus dari keranjang karena sudah tidak tersedia.</div>'; }
+      }
       const cart = getCart();
       const itemsEl = document.getElementById("cart-items");
       const summaryEl = document.getElementById("cart-summary");
       if (!cart.length) {
+        itemsEl.innerHTML = removedNote + `<div class="empty"><b>Keranjang masih kosong</b>Jelajahi katalog dan temukan website impian Anda.<br><a class="btn btn-primary" href="katalog" style="margin-top:16px">Lihat Katalog</a></div>`;
         itemsEl.innerHTML = `<div class="empty"><b>Keranjang masih kosong</b>Jelajahi katalog dan temukan website impian Anda.<br><a class="btn btn-primary" href="katalog" style="margin-top:16px">Lihat Katalog</a></div>`;
         summaryEl.innerHTML = "";
         summaryEl.style.display = "none";
@@ -437,14 +458,14 @@ function renderSellerPanel() {
       }
       summaryEl.style.display = "";
       cartWrap.style.gridTemplateColumns = "1.6fr 1fr";
-      itemsEl.innerHTML = cart.map(i => {
+      itemsEl.innerHTML = removedNote + cart.map(i => {
         const l = getListingById(i.id);
         if (!l) return "";
         return `<div class="cart-item">
           <div class="cart-thumb" style="background:linear-gradient(135deg, ${l.warna || "#4f46e5"}, #7c3aed)">${esc(initials(l.nama))}</div>
           <div class="grow"><h3><a href="detail?id=${esc(l.id)}">${esc(l.nama)}</a></h3><p class="muted">${esc(l.kategori)} &middot; ${fmtIDR(l.harga)}</p></div>
-          <div class="qty"><button data-dec="${esc(l.id)}" aria-label="Kurangi">&minus;</button><b>${i.qty}</b><button data-inc="${esc(l.id)}" aria-label="Tambah">+</button></div>
-          <b>${fmtIDR(l.harga * i.qty)}</b>
+          <span class="muted" style="font-size:.88rem">1 website</span>
+          <b>${fmtIDR(l.harga * 1)}</b>
           <button class="remove-btn" data-del="${esc(l.id)}">Hapus</button>
         </div>`;
       }).join("");
@@ -464,8 +485,6 @@ function renderSellerPanel() {
           if (!_u2) { ev.preventDefault(); if (typeof naraSaveLastPage === "function") { naraSaveLastPage("checkout"); } location.href = "login?next=checkout"; }
         });
       }
-      itemsEl.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => { const it = getCart().find(x => x.id === b.dataset.inc); setQty(b.dataset.inc, (it ? it.qty : 0) + 1); renderCart(); }));
-      itemsEl.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => { const it = getCart().find(x => x.id === b.dataset.dec); setQty(b.dataset.dec, (it ? it.qty : 1) - 1); renderCart(); }));
       itemsEl.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { removeFromCart(b.dataset.del); renderCart(); toast("Item dihapus dari keranjang"); }));
     }
     renderCart();
@@ -474,6 +493,8 @@ function renderSellerPanel() {
   // Checkout — BELI wajib login.
   const checkoutForm = document.getElementById("checkout-form");
   if (checkoutForm) {
+    // Bersihkan dulu keranjang dari listing yang sudah dihapus/terjual.
+    if (typeof naraValidateCart === "function") { naraValidateCart(); }
     const cart = getCart();
     const summaryEl = document.getElementById("checkout-summary");
     const emptyEl = document.getElementById("checkout-empty");
@@ -515,7 +536,17 @@ function renderSellerPanel() {
         if (!_uNow) { location.href = "login?next=checkout"; return; }
         const nama = document.getElementById("co-nama").value.trim();
         const email = document.getElementById("co-email").value.trim();
-        const orderNo = "NS-" + new Date().getFullYear() + "-" + String(Math.floor(100000 + Math.random() * 900000));
+        const wa = document.getElementById("co-wa") ? document.getElementById("co-wa").value.trim() : "";
+        const kota = document.getElementById("co-kota") ? document.getElementById("co-kota").value.trim() : "";
+        if (!wa) {
+          toast("Isi nomor WhatsApp dulu supaya penjual bisa menghubungi Anda.");
+          var _waEl = document.getElementById("co-wa");
+          if (_waEl) { _waEl.focus(); }
+          return;
+        }
+        // Nomor pesanan unik dari waktu (bukan acak) supaya tidak
+        // ada dua pesanan dengan nomor yang sama.
+        const orderNo = "NS-" + new Date().getFullYear() + "-" + String(Date.now()).slice(-6);
         document.getElementById("order-no").textContent = orderNo;
         document.getElementById("order-total").textContent = fmtIDR(subtotal);
         document.getElementById("order-nama").textContent = nama;
@@ -539,14 +570,30 @@ function renderSellerPanel() {
             return '<div class="summary-row"><span>' + esc(s.item) + '</span><b>Penjual</b></div>';
           }).join("") + '<p style="color:var(--muted);font-size:.88rem;margin-top:8px">Hubungi penjual di atas untuk pembayaran. Kalau kontak penjual tidak tercantum, email CS di support@sbmedia.my.id dengan nomor pesanan Anda.</p>';
         }
-        var order = { no: orderNo, tanggal: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), total: subtotal, nama: nama, email: email, pembeli_nama: _uNow.name || nama, pembeli_email: _uNow.email || email, status: "Pesanan dibuat — menunggu pembayaran", items: cart.map(function (i) { var _l = getListingById(i.id); return _l ? { nama: _l.nama, qty: i.qty, harga: _l.harga, penjual: _l.penjual || "", penjualEmail: _l.penjualEmail || "" } : null; }).filter(Boolean) };
+        var order = { no: orderNo, tanggal: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), total: subtotal, nama: nama, email: email, wa: wa, kota: kota, pembeli_nama: _uNow.name || nama, pembeli_email: _uNow.email || email, status: "Menunggu pembayaran", items: cart.map(function (i) { var _l = getListingById(i.id); return _l ? { id: _l.id, nama: _l.nama, qty: 1, harga: _l.harga, penjual: _l.penjual || "", penjualEmail: _l.penjualEmail || "" } : null; }).filter(Boolean) };
         try {
           var _orders = JSON.parse(localStorage.getItem("nara_orders") || "[]");
           _orders.unshift(order);
           localStorage.setItem("nara_orders", JSON.stringify(_orders));
         } catch (err) {}
         // Simpan juga pesanan ke akun; kalau gagal, checkout tetap jalan.
-        if (typeof forgeSaveOrder === "function") { try { forgeSaveOrder(order); } catch (err2) {} }
+        // Simpan ID servernya supaya perubahan status nanti bisa
+        // tersambung ke baris yang sama.
+        if (typeof forgeSaveOrder === "function") {
+          try {
+            forgeSaveOrder(order).then(function (res) {
+              if (res && res.saved && res.data && res.data[0] && res.data[0].id) {
+                try {
+                  var _os = JSON.parse(localStorage.getItem("nara_orders") || "[]");
+                  _os.forEach(function (o) { if (o.no === order.no) { o.forge_id = res.data[0].id; } });
+                  localStorage.setItem("nara_orders", JSON.stringify(_os));
+                } catch (err3) {}
+              }
+            });
+          } catch (err2) {}
+        }
+        // Beri tahu penjual: pesanan baru masuk.
+        if (typeof naraNotifyNewOrder === "function") { try { naraNotifyNewOrder(order); } catch (err4) {} }
         document.getElementById("checkout-main").style.display = "none";
         document.getElementById("order-success").style.display = "block";
         saveCart([]);

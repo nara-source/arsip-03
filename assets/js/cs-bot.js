@@ -4,7 +4,7 @@
 // mengarahkan ke email CS. Hal SANGAT MENDESAK langsung diarahkan ke email
 // support@sbmedia.my.id — jangan suruh user menunggu bot untuk hal mendesak.
 var CS_BOT_EMAIL = "support@sbmedia.my.id";
-var CS_BOT_QUICK_REPLIES = ["Cara membeli", "Cara menjual", "Biaya pendaftaran", "Rekber", "Cara membayar", "Refund", "Hubungi CS"];
+var CS_BOT_QUICK_REPLIES = ["Cara membeli", "Cara menjual", "Biaya pendaftaran", "Rekber", "Cara membayar", "Refund", "Pesanan Masuk", "Hubungi CS"];
 
 var CS_BOT_URGENT_KEYWORDS = [
   "sudah bayar", "sudah membayar", "bayar tapi", "sudah transfer", "uang sudah",
@@ -23,7 +23,7 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["cara menjual", "cara jual", "gimana jual", "jual website", "menjadi penjual", "jadi penjual", "pasang listing"],
-    answer: "Cara menjual di Nara Store: 1) Masuk dengan akun Google di halaman Masuk — menjual WAJIB login. 2) Daftar sebagai penjual di halaman Jual Website: biaya pendaftaran Rp15.000 untuk 1 tahun, bayar via transfer SeaBank, lalu pendaftaran Anda aktif maks. 1x24 jam. 3) Baca Aturan Penjual sampai selesai. 4) Setelah pendaftaran aktif, isi nama, kategori, harga, deskripsi, teknologi, link demo (bebas, tidak diblokir) dan link tambahan, lalu unggah gambar produk (maks. 5 gambar, tiap gambar maks. 5 MB) — tunggu sampai upload 100% baru klik Pasang Listing. 5) Centang persetujuan Aturan Penjual, lalu pasang listing. Listing langsung tampil di katalog. Ingat: deskripsi harus jujur, karya harus asli milik Anda, dan file wajib dikirim maks. 1x24 jam setelah pembayaran.",
+    answer: "Cara menjual di Nara Store: 1) Masuk dengan akun Google di halaman Masuk — menjual WAJIB login. 2) Daftar sebagai penjual di halaman Jual Website: biaya pendaftaran Rp15.000 untuk 1 tahun, bayar via transfer SeaBank, lalu pendaftaran Anda aktif maks. 1x24 jam. 3) Baca Aturan Penjual sampai selesai. 4) Setelah pendaftaran aktif, isi nama, kategori, harga, deskripsi, teknologi, link demo (bebas, tidak diblokir) dan link tambahan, lalu unggah gambar produk (maks. 5 gambar, tiap gambar maks. 5 MB) — tunggu sampai upload 100% baru klik Pasang Listing. 5) Centang persetujuan Aturan Penjual, lalu pasang listing. Listing langsung tampil di katalog. 6) Saat ada pembeli, Anda diberitahu lewat lonceng notifikasi dan Pesanan Masuk di Akun Saya — konfirmasi pembayaran di sana, lalu kirim file maks. 1x24 jam setelah pembayaran dan klik \"Kirim File\". Ingat: deskripsi harus jujur, karya harus asli milik Anda, dan file wajib dikirim maks. 1x24 jam setelah pembayaran.",
     link: { text: "Baca Aturan Penjual", href: "aturan-penjual" }
   },
   {
@@ -107,8 +107,33 @@ var CS_BOT_KNOWLEDGE = [
     link: { text: "Baca Kebijakan Refund", href: "kebijakan-refund" }
   },
   {
+    keys: ["pesanan masuk", "ada yang beli", "pembeli baru", "order masuk", "cek pesanan masuk", "jualan laku", "ada pembeli"],
+    answer: "Penjual bisa melihat pesanan yang masuk di halaman Akun Saya, bagian Pesanan Masuk. Di sana tampil nama, email, dan nomor WhatsApp pembeli, website yang dibeli, total, dan nomor pesanan. Kalau ada pesanan baru, lonceng notifikasi di atas (di samping ikon keranjang) juga menampilkan pemberitahuan. Setelah pembeli membayar, klik \"Konfirmasi Pembayaran\", lalu kirim file maks. 1x24 jam dan klik \"Kirim File\". Kalau pembeli sudah mengonfirmasi file diterima, pesanan jadi Selesai.",
+    link: { text: "Buka Pesanan Masuk", href: "akun#pesanan-masuk" }
+  },
+  {
+    keys: ["notifikasi", "lonceng", "pemberitahuan", "tidak ada notif", "cara tahu ada pesanan"],
+    answer: "Notifikasi ada di lonceng di atas halaman (di samping ikon keranjang) dan di menu Notifikasi. Penjual diberitahu saat ada pesanan baru untuk website-nya, pembeli diberitahu saat status pesanannya berubah. Klik lonceng untuk melihat daftar notifikasi, klik salah satu untuk membuka pesanan terkait. Notifikasi yang sudah dibaca tidak muncul lagi sebagai belum dibaca.",
+    link: { text: "Buka Akun Saya", href: "akun" }
+  },
+  {
+    keys: ["konfirmasi pembayaran", "pembayaran diterima", "sudah dibayar pembeli", "pembeli sudah bayar"],
+    answer: "Penjual mengonfirmasi pembayaran di halaman Akun Saya, bagian Pesanan Masuk: buka pesanan yang statusnya \"Menunggu pembayaran\", lalu klik \"Konfirmasi Pembayaran\". Status berubah jadi \"Pembayaran diterima\" dan pembeli langsung melihat perubahan itu di Pesanan Saya. Setelah itu kirim file maks. 1x24 jam dan klik \"Kirim File\".",
+    link: { text: "Buka Pesanan Masuk", href: "akun#pesanan-masuk" }
+  },
+  {
+    keys: ["batalkan pesanan", "batal pesanan", "cancel order", "tidak jadi beli", "batal beli"],
+    answer: "Pembeli bisa membatalkan pesanan yang masih \"Menunggu pembayaran\" di halaman Pesanan Saya — klik \"Batalkan Pesanan\" pada pesanan itu. Pesanan yang sudah dikonfirmasi pembayarannya tidak bisa dibatalkan dari halaman itu; hubungi penjual atau email CS di support@sbmedia.my.id dengan nomor pesanan Anda. Penjual juga bisa menolak/membatalkan pesanan dari Pesanan Masuk di Akun Saya.",
+    link: { text: "Buka Pesanan Saya", href: "pesanan" }
+  },
+  {
+    keys: ["file diterima", "konfirmasi file", "sudah terima file", "file sudah diterima", "terima file"],
+    answer: "Kalau status pesanan Anda \"File dikirim\" dan file sudah diterima serta sesuai, klik \"File Sudah Diterima\" di halaman Pesanan Saya. Pesanan berubah jadi Selesai dan garansi revisi minor 7 hari mulai berjalan. Kalau file belum diterima padahal status sudah \"File dikirim\", segera hubungi penjual atau email CS — itu hal mendesak.",
+    link: { text: "Buka Pesanan Saya", href: "pesanan" }
+  },
+  {
     keys: ["lacak", "pesanan", "status pesanan", "nomor order", "nomor pesanan", "riwayat pesanan", "cek pesanan"],
-    answer: "Lacak pesanan Anda di halaman Pesanan Saya: masukkan nomor pesanan (format NS-2026-XXXXXX) di kolom pencarian di sana. Status pesanan: Pesanan dibuat, Menunggu pembayaran, Pembayaran diterima, File dikirim, lalu Selesai. Riwayat pesanan tersimpan di akun Anda.",
+    answer: "Lacak pesanan Anda di halaman Pesanan Saya: masukkan nomor pesanan (format NS-2026-XXXXXX) di kolom pencarian di sana. Status pesanan: Menunggu pembayaran, Pembayaran diterima, File dikirim, lalu Selesai — atau Dibatalkan. Pesanan yang masih Menunggu pembayaran bisa Anda batalkan sendiri; kalau status sudah File dikirim, klik \"File Sudah Diterima\" setelah file sampai. Penjual melihat pesanan yang masuk di Akun Saya, bagian Pesanan Masuk. Riwayat pesanan tersimpan di akun Anda.",
     link: { text: "Buka Pesanan Saya", href: "pesanan" }
   },
   {
@@ -166,7 +191,7 @@ function findBotReply(input) {
   if (best) { return { urgent: false, text: best.answer, link: best.link }; }
   return {
     urgent: false,
-    text: "Maaf, saya belum tahu jawaban untuk pertanyaan itu. Bot CS ini hanya bisa menjawab seputar Nara Store: cara membeli, cara menjual, biaya pendaftaran penjual, rekber, login Google, harga dan pembayaran langsung, pengiriman file, garansi, aturan penjual, refund, lacak pesanan, katalog, dan keamanan akun. Untuk pertanyaan di luar itu, silakan email CS di support@sbmedia.my.id — tim manusia akan membantu Anda."
+    text: "Maaf, saya belum tahu jawaban untuk pertanyaan itu. Bot CS ini hanya bisa menjawab seputar Nara Store: cara membeli, cara menjual, biaya pendaftaran penjual, rekber, login Google, harga dan pembayaran langsung, pengiriman file, garansi, aturan penjual, refund, lacak pesanan, pesanan masuk dan notifikasi, katalog, dan keamanan akun. Untuk pertanyaan di luar itu, silakan email CS di support@sbmedia.my.id — tim manusia akan membantu Anda."
   };
 }
 
