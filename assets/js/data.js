@@ -5,6 +5,8 @@
 const LISTINGS = [
   {
     id: "toko-fashion",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Toko Online Fashion — Velora",
     kategori: "Toko Online",
     harga: 1295000,
@@ -18,6 +20,8 @@ const LISTINGS = [
   },
   {
     id: "landing-kopi",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Landing Page Kopi — Senja Roastery",
     kategori: "Landing Page",
     harga: 315000,
@@ -31,6 +35,8 @@ const LISTINGS = [
   },
   {
     id: "company-konsultan",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Company Profile — Arkana Consulting",
     kategori: "Company Profile",
     harga: 875000,
@@ -44,6 +50,8 @@ const LISTINGS = [
   },
   {
     id: "blog-travel",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Blog Travel — Jelajah Nusantara",
     kategori: "Blog & Media",
     harga: 525000,
@@ -57,6 +65,8 @@ const LISTINGS = [
   },
   {
     id: "website-sekolah",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Website Sekolah — SMP Cendekia Bangsa",
     kategori: "Pendidikan",
     harga: 1050000,
@@ -70,6 +80,8 @@ const LISTINGS = [
   },
   {
     id: "undangan-digital",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Undangan Digital Pernikahan — Kirana & Bima",
     kategori: "Undangan Digital",
     harga: 245000,
@@ -83,6 +95,8 @@ const LISTINGS = [
   },
   {
     id: "website-klinik",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Website Klinik — Sehat Bersama",
     kategori: "Kesehatan",
     harga: 1470000,
@@ -96,6 +110,8 @@ const LISTINGS = [
   },
   {
     id: "saas-dashboard",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "SaaS Dashboard — FinTrack Analytics",
     kategori: "SaaS & Dashboard",
     harga: 3430000,
@@ -109,6 +125,8 @@ const LISTINGS = [
   },
   {
     id: "portofolio-fotografer",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Portofolio Fotografer — Lensa Arunika",
     kategori: "Portofolio",
     harga: 455000,
@@ -122,6 +140,8 @@ const LISTINGS = [
   },
   {
     id: "website-restoran",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Website Restoran — Dapur Nusantara",
     kategori: "Kuliner",
     harga: 686000,
@@ -135,6 +155,8 @@ const LISTINGS = [
   },
   {
     id: "marketplace-umkm",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Marketplace UMKM — PasarKita",
     kategori: "Toko Online",
     harga: 2625000,
@@ -148,6 +170,8 @@ const LISTINGS = [
   },
   {
     id: "website-properti",
+    penjual: "Nara Store",
+    penjualEmail: "fikriduri333@gmail.com",
     nama: "Website Properti — Griya Asri",
     kategori: "Properti",
     harga: 1925000,
