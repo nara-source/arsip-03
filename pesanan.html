@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Riwayat pesanan dan lacak pesanan Nara Store. Lihat status pembayaran dan pengiriman file website Anda.">
 <meta name="twitter:image" content="https://narastore.sbmedia.my.id/assets/logo.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261210-11">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210-12">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -96,28 +96,28 @@
   </div>
 </main>
 
-<footer>
+<footer class="site-footer">
   <div class="container">
     <div class="foot-grid">
       <div>
         <a class="logo" href="/" style="color:#fff"><span class="logo-mark">N</span><span>Nara<em>Store</em></span></a>
         <p style="margin-top:12px;color:#9ca3af">Marketplace jual beli website siap pakai. Aman, cepat, dan terpercaya untuk bisnis Anda.</p>
       </div>
-      <div><h4>Marketplace</h4><a href="katalog">Katalog Website</a><a href="jual">Jual Website</a><a href="keranjang">Keranjang</a><a href="checkout">Checkout</a><a href="pesanan">Pesanan Saya</a><a href="akun">Akun Saya</a></div>
+      <div><h4>Marketplace</h4><a href="katalog">Katalog Website</a><a href="jual">Jual Website</a><a href="keranjang">Keranjang</a><a href="checkout">Checkout</a><a href="pesanan">Pesanan Saya</a><a href="akun">Akun Saya</a><a href="login">Masuk dengan Google</a></div>
       <div><h4>Bantuan</h4><a href="bantuan">Pusat Bantuan</a><a href="bantuan#cara-membeli">Cara Membeli</a><a href="bantuan#cara-menjual">Cara Menjual</a><a href="aturan-penjual">Aturan Penjual</a><a href="tentang">Tentang Kami</a></div>
-      <div><h4>Legal</h4><a href="syarat-ketentuan">Syarat &amp; Ketentuan</a><a href="kebijakan-privasi">Kebijakan Privasi</a><a href="kebijakan-refund">Kebijakan Refund</a><a href="login">Masuk dengan Google</a></div>
+      <div><h4>Legal</h4><a href="syarat-ketentuan">Syarat &amp; Ketentuan</a><a href="kebijakan-privasi">Kebijakan Privasi</a><a href="kebijakan-refund">Kebijakan Refund</a></div>
       <div><h4>Kontak</h4><a href="mailto:support@sbmedia.my.id">support@sbmedia.my.id</a><a href="https://narastore.sbmedia.my.id">narastore.sbmedia.my.id</a><p style="color:#9ca3af;font-size:.88rem;margin-top:8px">Layanan pelanggan: Senin–Sabtu, 09.00–18.00 WIB. Email CS dibalas maks. 1x24 jam.</p></div>
     </div>
     <div class="foot-bottom">&copy; 2026 Nara Store. Seluruh hak cipta dilindungi.</div>
   </div>
 </footer>
-<script src="assets/js/data.js?v=20261210-11"></script>
+<script src="assets/js/data.js?v=20261210-12"></script>
 <script src="assets/js/config.js?v=20261210-9"></script>
-<script src="assets/js/auth.js?v=20261210-9"></script>
-<script src="assets/js/forge.js?v=20261210-10"></script>
+<script src="assets/js/auth.js?v=20261210-13"></script>
+<script src="assets/js/forge.js?v=20261210-13"></script>
 <script src="assets/js/pesanan.js?v=20261210-10"></script>
-<script src="assets/js/app.js?v=20261210-11"></script>
-<script src="assets/js/cs-bot.js?v=20261210-10"></script>
+<script src="assets/js/app.js?v=20261210-13"></script>
+<script src="assets/js/cs-bot.js?v=20261210-13"></script>
 <script>
 (function () {
   function fmtIDR(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
@@ -149,7 +149,8 @@
     el.innerHTML = list.map(function (o) {
       var st = (typeof naraNormalizeOrderStatus === "function") ? naraNormalizeOrderStatus(o.status) : (o.status || "Menunggu pembayaran");
       var items = (o.items || []).map(function (i) {
-        var contact = i.penjualEmail ? " &middot; Penjual: " + escHtml(i.penjual || "Penjual") + " (" + escHtml(i.penjualEmail) + ")" : "";
+        var namaPenjual = (typeof naraSellerDisplayName === "function") ? naraSellerDisplayName(i.penjualEmail, i.penjual) : (i.penjual || "Penjual");
+        var contact = i.penjualEmail ? " &middot; Penjual: " + escHtml(namaPenjual) + " (" + escHtml(i.penjualEmail) + ")" : "";
         return "<li>" + escHtml(i.nama) + " &times; " + (i.qty || 1) + " — " + fmtIDR((i.harga || 0) * (i.qty || 1)) + contact + "</li>";
       }).join("");
       var actions = "";
@@ -192,6 +193,24 @@
       });
     });
   }
+  function resolveNamaToko(orders) {
+    if (typeof naraResolveSellerNames !== "function") { return; }
+    var list = orders;
+    if (!list) {
+      try { list = JSON.parse(localStorage.getItem("nara_orders") || "[]"); } catch (e) { list = []; }
+    }
+    var emails = [];
+    (list || []).forEach(function (o) {
+      (o.items || []).forEach(function (i) {
+        var em = String(i.penjualEmail || "").toLowerCase();
+        if (em && emails.indexOf(em) === -1) { emails.push(em); }
+      });
+    });
+    if (!emails.length) { return; }
+    naraResolveSellerNames(emails, function (changed) {
+      if (changed) { render(document.getElementById("cari-pesanan").value); }
+    });
+  }
   document.addEventListener("DOMContentLoaded", function () {
     var user = null; try { user = JSON.parse(localStorage.getItem("nara_user") || "null"); } catch (e) {}
     var gate = document.getElementById("pesanan-login-gate");
@@ -206,8 +225,8 @@
     document.getElementById("pesanan-sub").textContent = "Login sebagai " + user.name + " (" + user.email + ").";
     render("");
     if (typeof naraSyncOrders === "function") {
-      try { naraSyncOrders().then(function (orders) { render(document.getElementById("cari-pesanan").value); if (typeof naraBuildNotificationsFromOrders === "function") { naraBuildNotificationsFromOrders(user.email, orders); } }); } catch (e) {}
-    }
+      try { naraSyncOrders().then(function (orders) { render(document.getElementById("cari-pesanan").value); if (typeof naraBuildNotificationsFromOrders === "function") { naraBuildNotificationsFromOrders(user.email, orders); } resolveNamaToko(orders); }); } catch (e) {}
+    } else { resolveNamaToko(null); }
     document.addEventListener("nara-orders-synced", function () { render(document.getElementById("cari-pesanan").value); });
     var input = document.getElementById("cari-pesanan");
     document.getElementById("btn-cari-pesanan").addEventListener("click", function () { render(input.value); });
