@@ -22,4 +22,4 @@
 // Google — halaman login.html akan menampilkan pesan jujur bahwa login
 // Google belum dikonfigurasi. Mode "Demo (tanpa Google)" hanya untuk tes
 // tampilan dan selalu diberi label Demo.
-var GOOGLE_CLIENT_ID = "";
+var GOOGLE_CLIENT_ID = "557419590545-v0h10ml0pbjd22quaoptvpehhlmt8vf9.apps.googleusercontent.com";
