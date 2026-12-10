@@ -6,7 +6,7 @@
 <title>Checkout — Nara Store</title>
 <meta name="description" content="Checkout Nara Store. Bayar dengan QRIS, transfer bank, e-wallet, atau Tripay.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261210-4">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210-6">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -60,6 +60,8 @@
     <p>Lengkapi data pembeli dan pilih metode pembayaran.</p>
   </div>
 
+  <div class="alert" id="checkout-login-gate" style="display:none;background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe">Masuk dengan Google untuk melanjutkan. <a href="login?next=checkout" style="text-decoration:underline;font-weight:800">Masuk dengan Google</a></div>
+
   <div class="empty" id="checkout-empty" style="display:none">
     <b>Keranjang masih kosong</b>
     Tambahkan website ke keranjang dulu sebelum checkout.
@@ -69,6 +71,7 @@
   <div id="checkout-main" style="display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start">
     <form id="checkout-form" class="panel" novalidate>
       <h2 style="margin-bottom:16px">Data Pembeli</h2>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">Nama dan email mengikuti akun Google Anda.</p>
       <div class="form-grid">
         <div class="field">
           <label for="co-nama">Nama Lengkap *</label>
@@ -110,7 +113,7 @@
           <span><b>E-Wallet</b><span>GoPay, OVO, DANA, ShopeePay</span></span>
         </label>
       </div>
-      <button type="submit" class="btn btn-amber btn-block" style="margin-top:20px">Bayar Sekarang</button>
+      <button type="submit" id="checkout-submit" class="btn btn-amber btn-block" style="margin-top:20px">Bayar Sekarang</button>
       <p style="color:var(--muted);font-size:.88rem;margin-top:12px;text-align:center">Mode simulasi: tidak ada pembayaran nyata yang diproses di versi simulasi ini.</p>
     </form>
     <div class="summary" id="checkout-summary"></div>
@@ -147,9 +150,10 @@
   </div>
 </footer>
 <script src="assets/js/data.js"></script>
-<script src="assets/js/config.js?v=20261210-4"></script>
-<script src="assets/js/auth.js?v=20261210-4"></script>
-<script src="assets/js/app.js?v=20261210-4"></script>
-<script src="assets/js/cs-bot.js?v=20261210-4"></script>
+<script src="assets/js/config.js?v=20261210-6"></script>
+<script src="assets/js/auth.js?v=20261210-6"></script>
+<script src="assets/js/forge.js?v=20261210-6"></script>
+<script src="assets/js/app.js?v=20261210-6"></script>
+<script src="assets/js/cs-bot.js?v=20261210-6"></script>
 </body>
 </html>

@@ -13,10 +13,10 @@ Marketplace website siap pakai berbahasa Indonesia (harga dalam Rupiah). Situs s
 - **Detail** (`detail.html?id=...`) — deskripsi, fitur, teknologi, harga, tombol Beli Sekarang & Tambah ke Keranjang
 - **Jual Website** (`jual.html`) — wajib login Google + centang persetujuan Aturan Penjual; form pasang listing (nama, kategori, harga, deskripsi, teknologi, link demo bebas + link tambahan, upload gambar produk maks. 5 gambar @ 5 MB dengan progress nyata; tombol Pasang Listing nonaktif selama upload berjalan); listing tersimpan di Forgebase kalau sudah dikonfigurasi, kalau belum tersimpan lokal di `localStorage` dan langsung tampil di katalog
 - **Keranjang** (`keranjang.html`) — tambah/hapus item, ubah jumlah, ringkasan subtotal + biaya layanan 2%
-- **Checkout** (`checkout.html`) — form data pembeli (otomatis terisi jika sudah login Google), metode pembayaran QRIS / Transfer Bank / Tripay / E-Wallet (simulasi), ringkasan order + nomor order (format `NS-2026-XXXXXX`); pesanan tersimpan ke riwayat pesanan
+- **Checkout** (`checkout.html`) — WAJIB login Google (kalau belum login tampil gate login dan tombol Bayar nonaktif); nama dan email pembeli mengikuti akun Google yang login; metode pembayaran QRIS / Transfer Bank / Tripay / E-Wallet (simulasi), ringkasan order + nomor order (format `NS-2026-XXXXXX`); pesanan tersimpan ke riwayat pesanan dan ke tabel `orders` di Forgebase kalau sudah dikonfigurasi
 - **Login Google** (`login.html`) — Google Identity Services (lihat panduan Client ID di bawah)
 - **Aturan Penjual** (`aturan-penjual.html`) — syarat jadi penjual, verifikasi, kewajiban, larangan, harga & biaya layanan 2%, pengiriman maks. 1x24 jam, garansi revisi minor 7 hari, refund & sengketa, sanksi, banding/lapor
-- **Pesanan Saya** (`pesanan.html`) — riwayat pesanan dari `localStorage`, lacak pesanan dengan pencarian nomor order, status pesanan
+- **Pesanan Saya** (`pesanan.html`) — WAJIB login Google; riwayat pesanan milik akun yang login (difilter berdasarkan email akun), lacak pesanan dengan pencarian nomor order, status pesanan
 - **Pusat Bantuan** (`bantuan.html`) — FAQ, Cara Membeli, Cara Menjual, penjelasan Bot CS, dan form Hubungi Kami
 - **Tentang Kami** (`tentang.html`) — profil, keunggulan, dan statistik Nara Store
 - **Syarat & Ketentuan** (`syarat-ketentuan.html`), **Kebijakan Privasi** (`kebijakan-privasi.html`), **Kebijakan Refund** (`kebijakan-refund.html`) — masing-masing halaman terpisah
@@ -33,7 +33,7 @@ Modern dan profesional, responsif untuk mobile. Warna utama indigo/violet dengan
 
 Login memakai Google Identity Services (GIS). File `assets/js/config.js` berisi `GOOGLE_CLIENT_ID = ""` (kosong) dan `assets/js/auth.js` mengurus init GIS, decode JWT credential, dan menyimpan user (nama, email, foto) ke `localStorage` key `nara_user`. Status login tampil di header semua halaman: belum login → tombol "Masuk dengan Google"; sudah login → nama + avatar/inisial + tombol "Keluar".
 
-**Tanpa Client ID yang valid, tombol Google tidak akan jalan.** Situs ini sengaja tidak pura-pura login berhasil tanpa Google: `login.html` menampilkan pesan jujur "Login Google belum dikonfigurasi". **Mode Pengunjung:** pembeli TIDAK wajib login — pilih "Lanjutkan sebagai Pengunjung" di halaman Masuk untuk melihat-lihat, masuk keranjang, dan checkout sebagai tamu (cukup isi nama dan email di form checkout). Login Google hanya wajib untuk MENJUAL.
+**Tanpa Client ID yang valid, tombol Google tidak akan jalan.** Situs ini sengaja tidak pura-pura login berhasil tanpa Google: `login.html` menampilkan pesan jujur "Login Google belum dikonfigurasi". **Login wajib untuk membeli dan menjual.** Melihat-lihat katalog dan detail website tetap bisa tanpa login; keranjang juga bisa dilihat tanpa login. Setelah masuk, pengguna kembali ke halaman terakhir yang dilihatnya.
 
 Langkah mendapatkan Client ID (yang harus dilakukan Karina / pemilik website):
 
