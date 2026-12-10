@@ -12,11 +12,13 @@ Marketplace website siap pakai berbahasa Indonesia (harga dalam Rupiah). Situs s
 - **Katalog** (`katalog.html`) — semua listing dengan pencarian, filter kategori, filter harga, dan sorting (terlaris, rating, termurah, termahal)
 - **Detail** (`detail.html?id=...`) — deskripsi, fitur, teknologi, harga, tombol Beli Sekarang & Tambah ke Keranjang
 - **Jual Website** (`jual.html`) — wajib login Google + centang persetujuan Aturan Penjual; form pasang listing (nama, kategori, harga, deskripsi, teknologi, link demo bebas + link tambahan, upload gambar produk maks. 5 gambar @ 5 MB dengan progress nyata; tombol Pasang Listing nonaktif selama upload berjalan); listing tersimpan di Forgebase kalau sudah dikonfigurasi, kalau belum tersimpan lokal di `localStorage` dan langsung tampil di katalog
-- **Keranjang** (`keranjang.html`) — tambah/hapus item, ubah jumlah, ringkasan subtotal (tanpa biaya tambahan)
-- **Checkout** (`checkout.html`) — WAJIB login Google (kalau belum login tampil gate login dan tombol Bayar nonaktif); nama dan email pembeli mengikuti akun Google yang login; metode pembayaran QRIS / Transfer Bank / Tripay / E-Wallet (simulasi), ringkasan order + nomor order (format `NS-2026-XXXXXX`); pesanan tersimpan ke riwayat pesanan dan ke tabel `orders` di Forgebase kalau sudah dikonfigurasi
+- **Keranjang** (`keranjang.html`) — tambah/hapus item (satu website cukup dibeli satu kali), ringkasan subtotal (tanpa biaya tambahan); item yang listingnya sudah dihapus atau sudah terjual otomatis dihapus dari keranjang
+- **Checkout** (`checkout.html`) — WAJIB login Google (kalau belum login tampil gate login dan tombol Buat Pesanan nonaktif); nama dan email pembeli mengikuti akun Google yang login, plus nomor WhatsApp dan kota; tombol Buat Pesanan (tanpa pembayaran marketplace — pembayaran dan pengiriman file diatur langsung antara pembeli dan penjual), ringkasan order + nomor order unik (format `NS-2026-XXXXXX`); pesanan tersimpan ke riwayat pesanan dan ke tabel `orders` di Forgebase kalau sudah dikonfigurasi, dan penjual diberitahu lewat notifikasi
 - **Login Google** (`login.html`) — Google Identity Services (lihat panduan Client ID di bawah)
 - **Aturan Penjual** (`aturan-penjual.html`) — syarat jadi penjual, verifikasi, kewajiban, larangan, harga & pembayaran langsung ke penjual, pengiriman maks. 1x24 jam, garansi revisi minor 7 hari, refund & sengketa, sanksi, banding/lapor
-- **Pesanan Saya** (`pesanan.html`) — WAJIB login Google; riwayat pesanan milik akun yang login (difilter berdasarkan email akun), lacak pesanan dengan pencarian nomor order, status pesanan
+- **Pesanan Saya** (`pesanan.html`) — WAJIB login Google; riwayat pesanan milik akun yang login (difilter berdasarkan email akun), lacak pesanan dengan pencarian nomor order, status pesanan (Menunggu pembayaran → Pembayaran diterima → File dikirim → Selesai, atau Dibatalkan); pembeli bisa membatalkan pesanan yang belum dibayar dan mengonfirmasi file sudah diterima; pesanan dibaca dari Forgebase dulu supaya statusnya terlihat di perangkat mana pun
+- **Akun Saya** (`akun.html`) — profil, kode unik penjual, status pendaftaran penjual, Jualan Saya, dan **Pesanan Masuk**: pesanan dari pembeli untuk listing penjual, lengkap dengan kontak pembeli; penjual bisa mengonfirmasi pembayaran, mengirim file, menyelesaikan, atau membatalkan pesanan dari sini
+- **Notifikasi** (`assets/js/pesanan.js`) — lonceng di header (di samping ikon keranjang) + menu Notifikasi di drawer, dengan badge jumlah belum dibaca; penjual diberitahu saat ada pesanan baru, pembeli diberitahu saat status pesanannya berubah; notifikasi tidak duplikat
 - **Pusat Bantuan** (`bantuan.html`) — FAQ, Cara Membeli, Cara Menjual, penjelasan Bot CS, dan form Hubungi Kami
 - **Tentang Kami** (`tentang.html`) — profil, keunggulan, dan statistik Nara Store
 - **Syarat & Ketentuan** (`syarat-ketentuan.html`), **Kebijakan Privasi** (`kebijakan-privasi.html`), **Kebijakan Refund** (`kebijakan-refund.html`) — masing-masing halaman terpisah
@@ -82,6 +84,8 @@ nara-store/
         ├── app.js       # render listing, keranjang (localStorage), detail, jual, checkout, pesanan
         ├── config.js    # GOOGLE_CLIENT_ID (isi dulu — lihat panduan di atas)
         ├── auth.js      # login/logout Google, status header
+        ├── forge.js     # upload gambar + simpan/baca data (listings, orders, sellers)
+        ├── pesanan.js   # pesanan & notifikasi: sinkronisasi status, Pesanan Masuk, lonceng
         └── cs-bot.js    # Bot CS otomatis + basis pengetahuan
 ```
 
@@ -107,6 +111,6 @@ Atau cukup buka `index.html` langsung di browser (fitur `localStorage` tetap jal
 
 ## Catatan
 
-- Checkout masih **simulasi** (tidak memproses pembayaran nyata). Integrasi payment gateway nyata (mis. Tripay / Midtrans) bisa ditambahkan di `checkout.html` + `app.js`.
-- Listing yang dipasang lewat form Jual dan riwayat pesanan tersimpan di `localStorage` browser masing-masing (bukan database server), jadi hanya terlihat di browser yang sama.
+- Checkout memakai pembayaran langsung antara pembeli dan penjual (bukan payment gateway marketplace): pembeli membuat pesanan, lalu menghubungi penjual untuk membayar; tidak ada biaya layanan.
+- Listing yang dipasang lewat form Jual tersimpan di `localStorage` browser masing-masing kalau Forgebase belum dikonfigurasi, jadi hanya terlihat di browser yang sama. Pesanan dibaca dari Forgebase dulu kalau tersedia, supaya status pesanan terlihat di perangkat mana pun; nomor WhatsApp pembeli hanya tersimpan di perangkat tempat pesanan dibuat (tabel orders belum punya kolom untuk itu).
 - Tidak ada biaya layanan: total yang dibayar pembeli = harga listing; pembayaran diatur langsung antara pembeli dan penjual.

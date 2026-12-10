@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Akun Saya Nara Store. Lihat profil, kode unik penjual, dan status pendaftaran penjual Anda.">
 <meta name="twitter:image" content="https://narastore.sbmedia.my.id/assets/logo.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261210-9">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210-10">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -111,10 +111,17 @@
       <div id="jualan-list"></div>
     </div>
 
+    <div class="panel" id="pesanan-masuk" style="margin-bottom:16px">
+      <h3 style="margin-bottom:6px">Pesanan Masuk <span id="pesanan-masuk-count" class="status-badge" style="display:none">0 baru</span></h3>
+      <p style="color:var(--muted);font-size:.92rem;margin-bottom:12px">Pesanan dari pembeli untuk website yang Anda jual. Konfirmasi pembayaran, kirim file, dan selesaikan pesanan dari sini.</p>
+      <div id="pesanan-masuk-list"></div>
+    </div>
+
     <div class="panel">
       <h3 style="margin-bottom:12px">Menu Akun</h3>
       <div class="account-links">
         <a class="btn btn-outline btn-block" href="#jualan-saya">Jualan Saya</a>
+        <a class="btn btn-outline btn-block" href="#pesanan-masuk">Pesanan Masuk</a>
         <a class="btn btn-outline btn-block" href="pesanan">Pesanan Saya</a>
         <a class="btn btn-outline btn-block" href="keranjang">Keranjang</a>
         <a class="btn btn-outline btn-block" href="jual">Jual Website</a>
@@ -143,8 +150,10 @@
 <script src="assets/js/data.js?v=20261210-9"></script>
 <script src="assets/js/config.js?v=20261210-9"></script>
 <script src="assets/js/auth.js?v=20261210-9"></script>
-<script src="assets/js/app.js?v=20261210-9"></script>
-<script src="assets/js/cs-bot.js?v=20261210-9"></script>
+<script src="assets/js/forge.js?v=20261210-10"></script>
+<script src="assets/js/pesanan.js?v=20261210-10"></script>
+<script src="assets/js/app.js?v=20261210-10"></script>
+<script src="assets/js/cs-bot.js?v=20261210-10"></script>
 <script>
 (function () {
   function fmtTanggalID(iso) {
@@ -188,12 +197,87 @@
         var id = btn.getAttribute("data-hapus");
         var item = list.find(function (l) { return String(l.id) === String(id); });
         if (!item) { return; }
-        if (!window.confirm('Hapus listing "' + item.nama + '"? Listing yang dihapus tidak bisa dikembalikan.')) { return; }
+        var _activeOrders = [];
+        try {
+          var _allOrders = JSON.parse(localStorage.getItem("nara_orders") || "[]");
+          _activeOrders = _allOrders.filter(function (o) {
+            var _st = (typeof naraNormalizeOrderStatus === "function") ? naraNormalizeOrderStatus(o.status) : o.status;
+            if (_st === "Selesai" || _st === "Dibatalkan") { return false; }
+            return (o.items || []).some(function (i) { return String(i.id) === String(id); });
+          });
+        } catch (e) {}
+        var _msg = 'Hapus listing "' + item.nama + '"? Listing yang dihapus tidak bisa dikembalikan.';
+        if (_activeOrders.length) { _msg = 'Listing "' + item.nama + '" masih punya ' + _activeOrders.length + ' pesanan yang belum selesai (' + _activeOrders.map(function (o) { return o.no; }).join(", ") + '). Kalau dihapus, pesanan itu tetap tercatat tapi listing tidak bisa dibeli lagi. Lanjutkan hapus?'; }
+        if (!window.confirm(_msg)) { return; }
         var all = [];
         try { all = JSON.parse(localStorage.getItem("nara_custom_listings") || "[]"); } catch (e) { all = []; }
         all = all.filter(function (l) { return String(l.id) !== String(id); });
         try { localStorage.setItem("nara_custom_listings", JSON.stringify(all)); } catch (e) {}
         renderJualan();
+      });
+    });
+  }
+  function statusClass(s) {
+    var t = String(s || "");
+    if (t === "Menunggu pembayaran") { return "menunggu"; }
+    if (t === "Pembayaran diterima") { return "diterima"; }
+    if (t === "File dikirim") { return "dikirim"; }
+    if (t === "Selesai") { return "selesai"; }
+    if (t === "Dibatalkan") { return "batal"; }
+    return "";
+  }
+  function renderPesananMasuk() {
+    var el = document.getElementById("pesanan-masuk-list");
+    if (!el) { return; }
+    var user = null;
+    try { user = JSON.parse(localStorage.getItem("nara_user") || "null"); } catch (e) {}
+    if (!user || !user.email) { el.innerHTML = ""; return; }
+    var list = (typeof naraGetIncomingOrders === "function") ? naraGetIncomingOrders(user.email) : [];
+    var baru = list.filter(function (o) { return (typeof naraNormalizeOrderStatus === "function" ? naraNormalizeOrderStatus(o.status) : o.status) === "Menunggu pembayaran"; }).length;
+    var countEl = document.getElementById("pesanan-masuk-count");
+    if (countEl) {
+      countEl.style.display = baru ? "" : "none";
+      countEl.textContent = baru + " menunggu pembayaran";
+    }
+    if (!list.length) {
+      el.innerHTML = '<div class="empty"><b>Belum ada pesanan masuk</b>Pesanan dari pembeli untuk website Anda akan tampil di sini, lengkap dengan kontak pembeli.</div>';
+      return;
+    }
+    el.innerHTML = list.map(function (o) {
+      var st = (typeof naraNormalizeOrderStatus === "function") ? naraNormalizeOrderStatus(o.status) : (o.status || "");
+      var myItems = (o.items || []).filter(function (i) { return String(i.penjualEmail || "").toLowerCase() === String(user.email).toLowerCase(); });
+      var itemsHtml = myItems.map(function (i) { return "<li>" + escHtml(i.nama) + " &times; " + (i.qty || 1) + " — " + fmtIDR((i.harga || 0) * (i.qty || 1)) + "</li>"; }).join("");
+      var actions = "";
+      if (st === "Menunggu pembayaran") {
+        actions = '<button type="button" class="btn btn-primary btn-sm" data-aksi="terima" data-no="' + escHtml(o.no) + '">Konfirmasi Pembayaran</button>'
+          + '<button type="button" class="btn btn-outline btn-sm" data-aksi="batal" data-no="' + escHtml(o.no) + '" style="color:#dc2626">Tolak Pesanan</button>';
+      } else if (st === "Pembayaran diterima") {
+        actions = '<button type="button" class="btn btn-primary btn-sm" data-aksi="kirim" data-no="' + escHtml(o.no) + '">Kirim File</button>'
+          + '<button type="button" class="btn btn-outline btn-sm" data-aksi="batal" data-no="' + escHtml(o.no) + '" style="color:#dc2626">Batalkan Pesanan</button>';
+      } else if (st === "File dikirim") {
+        actions = '<button type="button" class="btn btn-primary btn-sm" data-aksi="selesai" data-no="' + escHtml(o.no) + '">Tandai Selesai</button>';
+      }
+      return '<article class="incoming-item"><div class="incoming-head"><div><b>' + escHtml(o.no) + '</b><span class="muted">' + escHtml(o.tanggal || "") + '</span><br><span>Pembeli: ' + escHtml(o.pembeli_nama || o.nama || "—") + ' &middot; ' + escHtml(o.pembeli_email || o.email || "—") + (o.wa ? ' &middot; WA: ' + escHtml(o.wa) : "") + (o.kota ? ' &middot; ' + escHtml(o.kota) : "") + '</span></div><span class="status-badge ' + statusClass(st) + '">' + escHtml(st) + '</span></div>'
+        + '<ul class="bullet-list" style="margin-top:10px">' + itemsHtml + '</ul>'
+        + '<div class="summary-row total"><span>Total</span><span>' + fmtIDR(o.total) + '</span></div>'
+        + (actions ? '<div class="incoming-actions">' + actions + '</div>' : "")
+        + '</article>';
+    }).join("");
+    el.querySelectorAll("[data-aksi]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var aksi = btn.getAttribute("data-aksi");
+        var no = btn.getAttribute("data-no");
+        var next = aksi === "terima" ? "Pembayaran diterima" : aksi === "kirim" ? "File dikirim" : aksi === "selesai" ? "Selesai" : "Dibatalkan";
+        if (aksi === "batal") {
+          var ord = list.find(function (o) { return String(o.no) === String(no); });
+          if (!window.confirm("Batalkan pesanan " + no + "? Pembeli akan melihat status Dibatalkan.")) { return; }
+        }
+        if (typeof naraUpdateOrderStatus !== "function") { return; }
+        btn.disabled = true;
+        naraUpdateOrderStatus(no, next, user.email).then(function (res) {
+          if (res && res.ok) { renderPesananMasuk(); if (typeof toast === "function") { toast("Status pesanan " + no + " diubah: " + next); } }
+          else { btn.disabled = false; if (typeof toast === "function") { toast("Gagal mengubah status, coba lagi."); } }
+        });
       });
     });
   }
@@ -245,13 +329,18 @@
     }
     renderStatus();
     renderJualan();
+    renderPesananMasuk();
     if (typeof naraSyncSellerFromServer === "function") {
       try { naraSyncSellerFromServer(user.email).then(function () { renderStatus(); }); } catch (e) {}
+    }
+    if (typeof naraSyncOrders === "function") {
+      try { naraSyncOrders().then(function (orders) { renderPesananMasuk(); if (typeof naraBuildNotificationsFromOrders === "function") { naraBuildNotificationsFromOrders(user.email, orders); } }); } catch (e) {}
     }
   }
   document.addEventListener("DOMContentLoaded", function () {
     render();
-    document.addEventListener("nara-auth-changed", function () { render(); renderJualan(); });
+    document.addEventListener("nara-auth-changed", function () { render(); renderJualan(); renderPesananMasuk(); });
+    document.addEventListener("nara-orders-synced", function () { renderPesananMasuk(); });
     var salin = document.getElementById("btn-salin-kode");
     if (salin) {
       salin.addEventListener("click", function () {

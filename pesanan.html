@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Riwayat pesanan dan lacak pesanan Nara Store. Lihat status pembayaran dan pengiriman file website Anda.">
 <meta name="twitter:image" content="https://narastore.sbmedia.my.id/assets/logo.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261210-9">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210-10">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -86,8 +86,7 @@
   <div class="panel" style="margin-top:20px">
     <h3>Cara melacak pesanan</h3>
     <ol class="number-list">
-      <li><b>Pesanan dibuat</b> — nomor order diterbitkan setelah checkout (format NS-2026-XXXXXX).</li>
-      <li><b>Menunggu pembayaran</b> — selesaikan pembayaran langsung ke penjual sesuai instruksi saat checkout.</li>
+      <li><b>Menunggu pembayaran</b> — pesanan dibuat (format NS-2026-XXXXXX). Selesaikan pembayaran langsung ke penjual sesuai instruksi saat checkout. Pesanan yang belum dibayar masih bisa Anda batalkan.</li>
       <li><b>Pembayaran diterima</b> — penjual menyiapkan file dan panduan instalasi.</li>
       <li><b>File dikirim</b> — maks. 1x24 jam setelah pembayaran.</li>
       <li><b>Selesai</b> — file diterima dan garansi revisi minor 7 hari mulai berjalan.</li>
@@ -115,12 +114,24 @@
 <script src="assets/js/data.js?v=20261210-9"></script>
 <script src="assets/js/config.js?v=20261210-9"></script>
 <script src="assets/js/auth.js?v=20261210-9"></script>
-<script src="assets/js/app.js?v=20261210-9"></script>
-<script src="assets/js/cs-bot.js?v=20261210-9"></script>
+<script src="assets/js/forge.js?v=20261210-10"></script>
+<script src="assets/js/pesanan.js?v=20261210-10"></script>
+<script src="assets/js/app.js?v=20261210-10"></script>
+<script src="assets/js/cs-bot.js?v=20261210-10"></script>
 <script>
 (function () {
   function fmtIDR(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
   function getOrders() { try { return JSON.parse(localStorage.getItem("nara_orders") || "[]"); } catch (e) { return []; } }
+  function escHtml(s) { return String(s || "").replace(/[<>&"]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); }
+  function statusClass(s) {
+    var t = String(s || "");
+    if (t === "Menunggu pembayaran") { return "menunggu"; }
+    if (t === "Pembayaran diterima") { return "diterima"; }
+    if (t === "File dikirim") { return "dikirim"; }
+    if (t === "Selesai") { return "selesai"; }
+    if (t === "Dibatalkan") { return "batal"; }
+    return "";
+  }
   function render(q) {
     var list = getOrders();
     // Pesanan terikat akun: hanya tampilkan pesanan milik akun yang login.
@@ -136,12 +147,50 @@
       return;
     }
     el.innerHTML = list.map(function (o) {
-      var items = (o.items || []).map(function (i) { return "<li>" + i.nama + " &times; " + i.qty + " — " + fmtIDR(i.harga * i.qty) + "</li>"; }).join("");
-      return '<article class="panel order-card"><div class="order-head"><div><b>' + o.no + '</b><span class="muted">' + (o.tanggal || "") + '</span></div><span class="status-badge">' + (o.status || "Pesanan dibuat — menunggu pembayaran") + '</span></div>'
+      var st = (typeof naraNormalizeOrderStatus === "function") ? naraNormalizeOrderStatus(o.status) : (o.status || "Menunggu pembayaran");
+      var items = (o.items || []).map(function (i) {
+        var contact = i.penjualEmail ? " &middot; Penjual: " + escHtml(i.penjual || "Penjual") + " (" + escHtml(i.penjualEmail) + ")" : "";
+        return "<li>" + escHtml(i.nama) + " &times; " + (i.qty || 1) + " — " + fmtIDR((i.harga || 0) * (i.qty || 1)) + contact + "</li>";
+      }).join("");
+      var actions = "";
+      if (st === "Menunggu pembayaran") {
+        actions = '<div class="order-actions"><button type="button" class="btn btn-outline btn-sm" data-batal="' + escHtml(o.no) + '" style="color:#dc2626">Batalkan Pesanan</button></div>';
+      } else if (st === "File dikirim") {
+        actions = '<div class="order-actions"><button type="button" class="btn btn-primary btn-sm" data-terima="' + escHtml(o.no) + '">File Sudah Diterima</button><p class="muted" style="font-size:.85rem">Klik kalau file sudah Anda terima dan sesuai — pesanan jadi Selesai dan garansi revisi minor 7 hari mulai berjalan.</p></div>';
+      } else if (st === "Selesai") {
+        actions = '<p class="muted" style="font-size:.88rem;margin-top:10px">Pesanan selesai. Garansi revisi minor berlaku 7 hari sejak file diterima.</p>';
+      } else if (st === "Dibatalkan") {
+        actions = '<p class="muted" style="font-size:.88rem;margin-top:10px">Pesanan ini dibatalkan. Kalau Anda sudah sempat membayar, segera hubungi penjual atau email CS dengan nomor pesanan ini.</p>';
+      }
+      return '<article class="panel order-card"><div class="order-head"><div><b>' + escHtml(o.no) + '</b><span class="muted">' + escHtml(o.tanggal || "") + '</span></div><span class="status-badge ' + statusClass(st) + '">' + escHtml(st) + '</span></div>'
         + '<ul class="bullet-list">' + items + '</ul>'
         + '<div class="summary-row total"><span>Total Bayar</span><span>' + fmtIDR(o.total) + '</span></div>'
-        + '<p class="muted" style="margin-top:10px">Pembeli: ' + (o.nama || "—") + " &middot; " + (o.email || "—") + '. Butuh bantuan? Email <a href="mailto:support@sbmedia.my.id" style="color:var(--indigo);font-weight:700">support@sbmedia.my.id</a> dengan nomor pesanan di atas.</p></article>';
+        + actions
+        + '<p class="muted" style="margin-top:10px">Pembeli: ' + escHtml(o.nama || "—") + " &middot; " + escHtml(o.email || "—") + '. Butuh bantuan? Email <a href="mailto:support@sbmedia.my.id" style="color:var(--indigo);font-weight:700">support@sbmedia.my.id</a> dengan nomor pesanan di atas.</p></article>';
     }).join("");
+    el.querySelectorAll("[data-batal]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var no = btn.getAttribute("data-batal");
+        if (!window.confirm("Batalkan pesanan " + no + "? Pesanan yang dibatalkan tidak bisa dilanjutkan.")) { return; }
+        if (typeof naraCancelOrder !== "function") { return; }
+        btn.disabled = true;
+        naraCancelOrder(no, me ? me.email : "").then(function (res) {
+          if (res && res.ok) { render(document.getElementById("cari-pesanan").value); if (typeof toast === "function") { toast("Pesanan " + no + " dibatalkan."); } }
+          else { btn.disabled = false; if (typeof toast === "function") { toast("Pesanan ini sudah tidak bisa dibatalkan."); } }
+        });
+      });
+    });
+    el.querySelectorAll("[data-terima]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var no = btn.getAttribute("data-terima");
+        if (typeof naraConfirmReceipt !== "function") { return; }
+        btn.disabled = true;
+        naraConfirmReceipt(no, me ? me.email : "").then(function (res) {
+          if (res && res.ok) { render(document.getElementById("cari-pesanan").value); if (typeof toast === "function") { toast("Terima kasih! Pesanan " + no + " selesai."); } }
+          else { btn.disabled = false; }
+        });
+      });
+    });
   }
   document.addEventListener("DOMContentLoaded", function () {
     var user = null; try { user = JSON.parse(localStorage.getItem("nara_user") || "null"); } catch (e) {}
@@ -156,6 +205,10 @@
     if (content) { content.style.display = ""; }
     document.getElementById("pesanan-sub").textContent = "Login sebagai " + user.name + " (" + user.email + ").";
     render("");
+    if (typeof naraSyncOrders === "function") {
+      try { naraSyncOrders().then(function (orders) { render(document.getElementById("cari-pesanan").value); if (typeof naraBuildNotificationsFromOrders === "function") { naraBuildNotificationsFromOrders(user.email, orders); } }); } catch (e) {}
+    }
+    document.addEventListener("nara-orders-synced", function () { render(document.getElementById("cari-pesanan").value); });
     var input = document.getElementById("cari-pesanan");
     document.getElementById("btn-cari-pesanan").addEventListener("click", function () { render(input.value); });
     input.addEventListener("input", function () { render(input.value); });
