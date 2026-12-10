@@ -15,7 +15,7 @@
 // 6. Salin Client ID yang berbentuk <angka>-<huruf>.apps.googleusercontent.com
 //    dan tempel di bawah ini menggantikan string kosong.
 // 7. Push perubahan ke GitHub, lalu uji tombol Google di
-//    https://narastore.sbmedia.my.id/login.html
+//    https://narastore.sbmedia.my.id/login
 //
 // PENTING: Tanpa Client ID yang valid, tombol "Sign in with Google" TIDAK
 // akan berfungsi. Situs ini sengaja TIDAK pura-pura login berhasil tanpa

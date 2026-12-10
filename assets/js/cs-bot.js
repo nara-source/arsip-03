@@ -19,72 +19,72 @@ var CS_BOT_KNOWLEDGE = [
   {
     keys: ["cara membeli", "cara beli", "bagaimana membeli", "gimana beli", "beli website", "membeli"],
     answer: "Cara membeli di Nara Store: 1) Buka Katalog dan cari website yang Anda butuhkan. 2) Buka halaman detail untuk membaca fitur dan teknologi. 3) Klik Tambah ke Keranjang atau Beli Sekarang. 4) Di Checkout, isi data pembeli dan pilih metode pembayaran. 5) File dikirim maks. 1x24 jam setelah pembayaran terkonfirmasi. Panduan lengkap ada di Pusat Bantuan, bagian Cara Membeli.",
-    link: { text: "Lihat Cara Membeli", href: "bantuan.html#cara-membeli" }
+    link: { text: "Lihat Cara Membeli", href: "bantuan#cara-membeli" }
   },
   {
     keys: ["cara menjual", "cara jual", "gimana jual", "jual website", "menjadi penjual", "jadi penjual", "pasang listing"],
     answer: "Cara menjual di Nara Store: 1) Masuk dengan akun Google di halaman Masuk. 2) Baca Aturan Penjual sampai selesai. 3) Buka Jual Website, isi nama, kategori, harga, deskripsi, teknologi, dan link demo. 4) Centang persetujuan Aturan Penjual, lalu pasang listing. Listing langsung tampil di katalog. Ingat: deskripsi harus jujur, karya harus asli milik Anda, dan file wajib dikirim maks. 1x24 jam.",
-    link: { text: "Baca Aturan Penjual", href: "aturan-penjual.html" }
+    link: { text: "Baca Aturan Penjual", href: "aturan-penjual" }
   },
   {
     keys: ["login google", "masuk google", "cara login", "cara masuk", "sign in", "daftar", "buat akun", "login"],
     answer: "Login Google di Nara Store: klik tombol Masuk dengan Google di header atau buka halaman Masuk, lalu pilih akun Google Anda. Nara Store tidak pernah meminta atau menyimpan kata sandi Google Anda — Google hanya membagikan nama, email, dan foto profil setelah Anda menyetujuinya. Login wajib dilakukan sebelum memasang listing jualan.",
-    link: { text: "Buka Halaman Masuk", href: "login.html" }
+    link: { text: "Buka Halaman Masuk", href: "login" }
   },
   {
     keys: ["biaya layanan", "komisi", "berapa biaya", "harga website", "harga web", "biaya"],
     answer: "Harga setiap website tercantum di katalog dan halaman detail, dalam Rupiah (mulai Rp 350.000). Biaya layanan Nara Store adalah 2% dari total belanja pembeli, ditambahkan saat checkout — sama di Keranjang dan Checkout, tidak ada biaya tersembunyi lain. Contoh: website Rp 1.000.000, biaya layanan Rp 20.000, total bayar Rp 1.020.000. Tidak ada biaya pasang listing bagi penjual.",
-    link: { text: "Lihat Katalog", href: "katalog.html" }
+    link: { text: "Lihat Katalog", href: "katalog" }
   },
   {
     keys: ["metode pembayaran", "cara bayar", "pembayaran", "qris", "transfer", "tripay", "e-wallet", "gopay", "ovo", "dana", "bayar"],
     answer: "Metode pembayaran Nara Store: QRIS (scan dari semua aplikasi pembayaran), Transfer Bank (BCA, Mandiri, BRI, BNI), Tripay (virtual account dan gerai retail Alfamart/Indomaret), dan E-Wallet (GoPay, OVO, DANA, ShopeePay). Pilih salah satu saat checkout. Catatan: checkout di versi ini masih simulasi — pembayaran nyata diproses lewat penyedia pembayaran setelah integrasi aktif.",
-    link: { text: "Lihat Checkout", href: "checkout.html" }
+    link: { text: "Lihat Checkout", href: "checkout" }
   },
   {
     keys: ["pengiriman", "kirim file", "berapa lama", "kapan dikirim", "file dikirim", "lama pengiriman"],
     answer: "File dikirim maks. 1x24 jam setelah pembayaran terkonfirmasi. Yang Anda terima: source code lengkap, panduan instalasi dan deployment, file desain dan aset. Jika lewat 1x24 jam dan file belum diterima, itu hal mendesak — segera email CS dengan nomor pesanan Anda.",
-    link: { text: "Lacak Pesanan", href: "pesanan.html" }
+    link: { text: "Lacak Pesanan", href: "pesanan" }
   },
   {
     keys: ["garansi", "revisi", "jaminan"],
     answer: "Setiap pembelian disertai garansi revisi minor 7 hari sejak file diterima. Revisi minor mencakup perbaikan bug yang menghambat instalasi atau fungsi utama yang sudah dijanjikan di deskripsi. Revisi minor tidak mencakup penambahan fitur baru atau perubahan desain besar.",
-    link: { text: "Baca Kebijakan Refund", href: "kebijakan-refund.html" }
+    link: { text: "Baca Kebijakan Refund", href: "kebijakan-refund" }
   },
   {
     keys: ["aturan penjual", "syarat penjual", "ketentuan penjual", "larangan penjual"],
     answer: "Aturan Penjual Nara Store antara lain: deskripsi harus jujur, source code harus asli milik sendiri dan tidak melanggar hak cipta, dilarang menjual website bajakan/crack, phishing, malware, judi, dan konten ilegal, file dikirim maks. 1x24 jam, garansi revisi minor 7 hari, dan biaya layanan 2%. Pelanggaran bisa berujung peringatan, listing dihapus, akun dibekukan, sampai diblokir permanen.",
-    link: { text: "Baca Aturan Penjual", href: "aturan-penjual.html" }
+    link: { text: "Baca Aturan Penjual", href: "aturan-penjual" }
   },
   {
     keys: ["refund", "pengembalian dana", "minta refund", "sengketa", "uang kembali", "komplain"],
     answer: "Refund bisa diajukan jika file tidak dikirim dalam 1x24 jam, file tidak sesuai deskripsi, file rusak/tidak dapat dijalankan, atau terbukti melanggar hak cipta/mengandung malware. Caranya: hubungi penjual dulu (maks. 1x24 jam), lalu email CS di support@sbmedia.my.id dengan nomor pesanan, bukti pembayaran, dan bukti masalah. Nara Store memediasi dan menjawab maks. 3 hari kerja. Detail lengkap ada di Kebijakan Refund.",
-    link: { text: "Baca Kebijakan Refund", href: "kebijakan-refund.html" }
+    link: { text: "Baca Kebijakan Refund", href: "kebijakan-refund" }
   },
   {
     keys: ["lacak", "pesanan", "status pesanan", "nomor order", "nomor pesanan", "riwayat pesanan", "cek pesanan"],
     answer: "Lacak pesanan Anda di halaman Pesanan Saya: masukkan nomor pesanan (format NS-2026-XXXXXX) di kolom pencarian di sana. Status pesanan: Pesanan dibuat, Menunggu pembayaran, Pembayaran terkonfirmasi, File dikirim, lalu Selesai. Riwayat pesanan tersimpan di browser perangkat ini.",
-    link: { text: "Buka Pesanan Saya", href: "pesanan.html" }
+    link: { text: "Buka Pesanan Saya", href: "pesanan" }
   },
   {
     keys: ["katalog", "kategori", "cari website", "daftar website", "produk"],
     answer: "Katalog Nara Store berisi website siap pakai dalam berbagai kategori: Toko Online, Landing Page, Company Profile, Blog dan Media, Pendidikan, dan Undangan Digital — dengan harga Rp 350.000 sampai Rp 4.900.000. Gunakan pencarian, filter kategori, filter harga, dan sorting (terlaris, rating, termurah, termahal) di halaman Katalog.",
-    link: { text: "Buka Katalog", href: "katalog.html" }
+    link: { text: "Buka Katalog", href: "katalog" }
   },
   {
     keys: ["akun", "keamanan", "kata sandi", "password", "privasi", "data pribadi"],
     answer: "Keamanan akun Anda: Nara Store memakai login Google (Google Identity Services) dan tidak pernah meminta atau menyimpan kata sandi Google Anda. Data login (nama, email, foto) hanya tersimpan di browser Anda. Jangan bagikan kode OTP atau kata sandi ke siapa pun — tim Nara Store tidak akan pernah memintanya. Jika Anda menduga akun diretas, itu hal mendesak: segera email CS.",
-    link: { text: "Baca Kebijakan Privasi", href: "kebijakan-privasi.html" }
+    link: { text: "Baca Kebijakan Privasi", href: "kebijakan-privasi" }
   },
   {
     keys: ["hubungi cs", "kontak", "customer service", "butuh bantuan", "email cs", "jam layanan", "bot cs", "tentang bot"],
     answer: "Anda bisa menghubungi CS Nara Store di support@sbmedia.my.id — layanan pelanggan Senin–Sabtu, 09.00–18.00 WIB, email dibalas maks. 1x24 jam. Saya sendiri adalah Bot CS otomatis yang menjawab pertanyaan umum 24 jam. Untuk hal mendesak (pembayaran tanpa file, akun diretas, penipuan, malware), jangan menunggu bot — langsung email CS.",
-    link: { text: "Buka Pusat Bantuan", href: "bantuan.html" }
+    link: { text: "Buka Pusat Bantuan", href: "bantuan" }
   },
   {
     keys: ["apa itu nara store", "tentang nara", "nara store itu apa"],
     answer: "Nara Store adalah marketplace jual beli website siap pakai di narastore.sbmedia.my.id — untuk toko online, landing page, company profile, blog, website sekolah, undangan digital, dan lainnya. Pembeli memilih, membayar aman, dan menerima file maks. 1x24 jam. Penjual memasang listing setelah login Google dan menyetujui Aturan Penjual.",
-    link: { text: "Tentang Nara Store", href: "tentang.html" }
+    link: { text: "Tentang Nara Store", href: "tentang" }
   }
 ];
 

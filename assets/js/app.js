@@ -51,13 +51,13 @@ function badgeClass(b) { return b === "Baru" ? "badge baru" : "badge"; }
 function cardHTML(l) {
   return `
   <article class="card">
-    <a href="detail.html?id=${esc(l.id)}" class="card-thumb" style="background:linear-gradient(135deg, ${l.warna || "#4f46e5"}, #7c3aed)">
+    <a href="detail?id=${esc(l.id)}" class="card-thumb" style="background:linear-gradient(135deg, ${l.warna || "#4f46e5"}, #7c3aed)">
       ${l.badge ? `<span class="${badgeClass(l.badge)}">${esc(l.badge)}</span>` : ""}
       <span class="thumb-name">${esc(l.nama)}</span>
     </a>
     <div class="card-body">
       <span class="card-cat">${esc(l.kategori)}</span>
-      <h3><a href="detail.html?id=${esc(l.id)}">${esc(l.nama)}</a></h3>
+      <h3><a href="detail?id=${esc(l.id)}">${esc(l.nama)}</a></h3>
       <p class="card-desc">${esc(l.deskripsi)}</p>
       <div class="tech">${(l.teknologi || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
       <div class="card-meta">
@@ -81,7 +81,65 @@ function renderCards(list, el) {
 }
 function getParam(name) { return new URLSearchParams(location.search).get(name) || ""; }
 
+// ---------- Menu hamburger / drawer ----------
+function renderDrawerAuth() {
+  var area = document.getElementById("drawer-auth-area");
+  if (!area) { return; }
+  var user = (typeof getNaraUser === "function") ? getNaraUser() : null;
+  if (user) {
+    var name = String(user.name || user.email || "Pengguna").replace(/[<>&"]/g, "");
+    var email = String(user.email || "").replace(/[<>&"]/g, "");
+    var pic = user.picture
+      ? '<img class="user-avatar" src="' + String(user.picture).replace(/"/g, "") + '" alt="Foto profil">'
+      : '<span class="user-avatar">' + esc(initials(user.name || user.email || "NS")) + "</span>";
+    area.innerHTML = '<div class="drawer-user">' + pic
+      + '<span class="drawer-user-info"><b>' + name + "</b><span>" + email + "</span></span></div>"
+      + '<a class="btn btn-primary btn-block" href="pesanan">Pesanan Saya</a>'
+      + '<button type="button" class="btn btn-outline btn-block" data-drawer-logout style="margin-top:8px">Keluar</button>';
+    var btn = area.querySelector("[data-drawer-logout]");
+    if (btn) { btn.addEventListener("click", function () { if (typeof naraLogout === "function") { naraLogout(); } }); }
+  } else {
+    area.innerHTML = '<a class="btn btn-primary btn-block" href="login">Masuk dengan Google</a>';
+  }
+}
+function initNavDrawer() {
+  var btn = document.getElementById("hamburger-btn");
+  var drawer = document.getElementById("nav-drawer");
+  var overlay = document.getElementById("drawer-overlay");
+  var closeBtn = document.getElementById("drawer-close-btn");
+  if (!btn || !drawer || !overlay) { return; }
+  function openDrawer() {
+    drawer.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+    overlay.hidden = false;
+    requestAnimationFrame(function () { overlay.classList.add("show"); });
+    btn.setAttribute("aria-expanded", "true");
+    btn.setAttribute("aria-label", "Tutup menu");
+    document.body.classList.add("drawer-open");
+    renderDrawerAuth();
+  }
+  function closeDrawer() {
+    drawer.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+    overlay.classList.remove("show");
+    setTimeout(function () { if (!drawer.classList.contains("open")) { overlay.hidden = true; } }, 250);
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "Buka menu");
+    document.body.classList.remove("drawer-open");
+  }
+  btn.addEventListener("click", function () {
+    if (drawer.classList.contains("open")) { closeDrawer(); } else { openDrawer(); }
+  });
+  if (closeBtn) { closeBtn.addEventListener("click", closeDrawer); }
+  overlay.addEventListener("click", closeDrawer);
+  drawer.querySelectorAll(".drawer-links a").forEach(function (a) { a.addEventListener("click", closeDrawer); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer.classList.contains("open")) { closeDrawer(); } });
+  document.addEventListener("nara-auth-changed", renderDrawerAuth);
+  renderDrawerAuth();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  initNavDrawer();
   updateCartCount();
 
   // Beranda: listing unggulan + pencarian hero
@@ -95,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
     heroSearch.addEventListener("submit", e => {
       e.preventDefault();
       const q = document.getElementById("hero-q").value.trim();
-      location.href = "katalog.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+      location.href = "katalog" + (q ? "?q=" + encodeURIComponent(q) : "");
     });
   }
 
@@ -136,7 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (detailWrap) {
     const l = getListingById(getParam("id"));
     if (!l) {
-      detailWrap.innerHTML = `<div class="empty"><b>Website tidak ditemukan</b><a class="btn btn-primary" href="katalog.html" style="margin-top:16px">Kembali ke Katalog</a></div>`;
+      detailWrap.innerHTML = `<div class="empty"><b>Website tidak ditemukan</b><a class="btn btn-primary" href="katalog" style="margin-top:16px">Kembali ke Katalog</a></div>`;
     } else {
       document.title = l.nama + " — Nara Store";
       detailWrap.innerHTML = `
@@ -172,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </aside>`;
       document.getElementById("btn-cart").addEventListener("click", () => { addToCart(l.id); toast("Ditambahkan ke keranjang"); });
-      document.getElementById("btn-beli").addEventListener("click", () => { addToCart(l.id); location.href = "checkout.html"; });
+      document.getElementById("btn-beli").addEventListener("click", () => { addToCart(l.id); location.href = "checkout"; });
     }
   }
 
@@ -188,7 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
       var _user = (typeof getNaraUser === "function") ? getNaraUser() : null;
       if (!_user) {
         const a0 = document.getElementById("sell-alert");
-        a0.className = "alert err"; a0.innerHTML = 'Anda harus masuk dengan Google dulu. <a href="login.html?next=jual.html" style="text-decoration:underline">Masuk dengan Google</a>';
+        a0.className = "alert err"; a0.innerHTML = 'Anda harus masuk dengan Google dulu. <a href="login?next=jual" style="text-decoration:underline">Masuk dengan Google</a>';
         return;
       }
       if (!document.getElementById("sell-setuju") || !document.getElementById("sell-setuju").checked) {
@@ -226,7 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
       localStorage.setItem("nara_custom_listings", JSON.stringify(tambahan));
       const a = document.getElementById("sell-alert");
       a.className = "alert ok";
-      a.innerHTML = `Website "<b>${esc(nama)}</b>" berhasil dipasang dan sudah tampil di katalog. <a href="katalog.html" style="text-decoration:underline">Lihat katalog</a>`;
+      a.innerHTML = `Website "<b>${esc(nama)}</b>" berhasil dipasang dan sudah tampil di katalog. <a href="katalog" style="text-decoration:underline">Lihat katalog</a>`;
       sellForm.reset();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -240,7 +298,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const itemsEl = document.getElementById("cart-items");
       const summaryEl = document.getElementById("cart-summary");
       if (!cart.length) {
-        itemsEl.innerHTML = `<div class="empty"><b>Keranjang masih kosong</b>Jelajahi katalog dan temukan website impian Anda.<br><a class="btn btn-primary" href="katalog.html" style="margin-top:16px">Lihat Katalog</a></div>`;
+        itemsEl.innerHTML = `<div class="empty"><b>Keranjang masih kosong</b>Jelajahi katalog dan temukan website impian Anda.<br><a class="btn btn-primary" href="katalog" style="margin-top:16px">Lihat Katalog</a></div>`;
         summaryEl.innerHTML = "";
         return;
       }
@@ -249,7 +307,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!l) return "";
         return `<div class="cart-item">
           <div class="cart-thumb" style="background:linear-gradient(135deg, ${l.warna || "#4f46e5"}, #7c3aed)">${esc(initials(l.nama))}</div>
-          <div class="grow"><h3><a href="detail.html?id=${esc(l.id)}">${esc(l.nama)}</a></h3><p class="muted">${esc(l.kategori)} &middot; ${fmtIDR(l.harga)}</p></div>
+          <div class="grow"><h3><a href="detail?id=${esc(l.id)}">${esc(l.nama)}</a></h3><p class="muted">${esc(l.kategori)} &middot; ${fmtIDR(l.harga)}</p></div>
           <div class="qty"><button data-dec="${esc(l.id)}" aria-label="Kurangi">&minus;</button><b>${i.qty}</b><button data-inc="${esc(l.id)}" aria-label="Tambah">+</button></div>
           <b>${fmtIDR(l.harga * i.qty)}</b>
           <button class="remove-btn" data-del="${esc(l.id)}">Hapus</button>
@@ -262,8 +320,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="summary-row"><span>Subtotal</span><span>${fmtIDR(subtotal)}</span></div>
         <div class="summary-row"><span>Biaya layanan (2%)</span><span>${fmtIDR(fee)}</span></div>
         <div class="summary-row total"><span>Total</span><span>${fmtIDR(subtotal + fee)}</span></div>
-        <a class="btn btn-primary btn-block" href="checkout.html" style="margin-top:16px">Lanjut ke Checkout</a>
-        <a class="btn btn-outline btn-block" href="katalog.html" style="margin-top:10px">Lanjut Belanja</a>`;
+        <a class="btn btn-primary btn-block" href="checkout" style="margin-top:16px">Lanjut ke Checkout</a>
+        <a class="btn btn-outline btn-block" href="katalog" style="margin-top:10px">Lanjut Belanja</a>`;
       itemsEl.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => { const it = getCart().find(x => x.id === b.dataset.inc); setQty(b.dataset.inc, (it ? it.qty : 0) + 1); renderCart(); }));
       itemsEl.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => { const it = getCart().find(x => x.id === b.dataset.dec); setQty(b.dataset.dec, (it ? it.qty : 1) - 1); renderCart(); }));
       itemsEl.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { removeFromCart(b.dataset.del); renderCart(); toast("Item dihapus dari keranjang"); }));

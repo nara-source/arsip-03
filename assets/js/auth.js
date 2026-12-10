@@ -20,7 +20,7 @@ function naraLogout() {
   localStorage.removeItem(NARA_USER_KEY);
   document.dispatchEvent(new CustomEvent("nara-auth-changed", { detail: null }));
   renderAuth();
-  if (window.location.pathname.indexOf("jual.html") !== -1) { window.location.reload(); }
+  if (window.location.pathname.indexOf("jual") !== -1) { window.location.reload(); }
 }
 function naraUserInitials(user) {
   if (!user || !user.name) return "NS";
@@ -51,8 +51,8 @@ function handleGoogleCredential(response) {
     loginAt: new Date().toISOString()
   });
   var params = new URLSearchParams(window.location.search);
-  var next = params.get("next") || "index.html";
-  if (next.indexOf("http") === 0 || next.indexOf("//") === 0) { next = "index.html"; }
+  var next = params.get("next") || "/";
+  if (next.indexOf("http") === 0 || next.indexOf("//") === 0) { next = "/"; }
   window.location.href = next;
 }
 function googleClientIdConfigured() {
@@ -97,12 +97,12 @@ function renderAuth() {
     var avatar = user.picture
       ? '<img class="user-avatar" src="' + user.picture.replace(/"/g, "") + '" alt="Foto profil ' + String(user.name).replace(/"/g, "") + '">'
       : '<span class="user-avatar user-avatar-text">' + naraUserInitials(user) + "</span>";
-    area.innerHTML = '<a class="user-chip" href="pesanan.html" title="' + String(user.email).replace(/"/g, "") + '">' + avatar + '<span class="user-name">' + String(user.name).replace(/[<>&"]/g, "") + "</span></a>"
+    area.innerHTML = '<a class="user-chip" href="pesanan" title="' + String(user.email).replace(/"/g, "") + '">' + avatar + '<span class="user-name">' + String(user.name).replace(/[<>&"]/g, "") + "</span></a>"
       + '<button type="button" class="btn btn-outline btn-sm" data-logout>Keluar</button>';
     var btn = area.querySelector("[data-logout]");
     if (btn) { btn.addEventListener("click", naraLogout); }
   } else {
-    area.innerHTML = '<a class="btn btn-outline btn-sm" href="login.html">Masuk dengan Google</a>';
+    area.innerHTML = '<a class="btn btn-outline btn-sm" href="login">Masuk dengan Google</a>';
   }
   var gate = document.getElementById("sell-login-gate");
   if (gate) { gate.style.display = user ? "none" : "block"; }
@@ -117,8 +117,8 @@ function initDemoLogin() {
     btn.addEventListener("click", function () {
       saveNaraUser({ name: "Pengguna Demo", email: "demo@narastore.local", picture: "", provider: "demo", sub: "demo", loginAt: new Date().toISOString() });
       var params = new URLSearchParams(window.location.search);
-      var next = params.get("next") || "index.html";
-      if (next.indexOf("http") === 0 || next.indexOf("//") === 0) { next = "index.html"; }
+      var next = params.get("next") || "/";
+      if (next.indexOf("http") === 0 || next.indexOf("//") === 0) { next = "/"; }
       window.location.href = next;
     });
   });
