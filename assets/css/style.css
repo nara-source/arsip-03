@@ -200,9 +200,9 @@ footer { background: #111827; color: #d1d5db; margin-top: 40px; }
 .number-list { list-style: decimal; padding-left: 22px; color: #374151; }
 .number-list li { padding: 4px 0; }
 /* Demo box + FAQ */
-.visitor-box, .demo-box { border: 1.5px dashed var(--line); border-radius: 12px; padding: 16px; margin-top: 20px; background: #f8f7ff; }
-.visitor-box h3, .demo-box h3 { margin-bottom: 6px; }
-.visitor-box p, .demo-box p { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
+.demo-box { border: 1.5px dashed var(--line); border-radius: 12px; padding: 16px; margin-top: 20px; background: #f8f7ff; }
+.demo-box h3 { margin-bottom: 6px; }
+.demo-box p { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
 .faq { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; background: #fff; }
 .faq summary { font-weight: 700; cursor: pointer; }
 .faq p { margin-top: 8px; color: #374151; }
