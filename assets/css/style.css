@@ -72,7 +72,7 @@ header { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.95
 .card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
 .card-thumb { height: 150px; display: grid; place-items: center; color: #fff; position: relative; }
 .card-thumb .thumb-name { font-weight: 800; font-size: 1.25rem; text-align: center; padding: 0 16px; text-shadow: 0 2px 8px rgba(0,0,0,.25); }
-.badge { position: absolute; top: 12px; left: 12px; background: var(--amber); color: #111; font-size: .75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.badge { position: absolute; top: 12px; left: 12px; z-index: 1; background: var(--amber); color: #111; font-size: .75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
 .badge.baru { background: #10b981; color: #fff; }
 .card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .card-cat { color: var(--violet); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
