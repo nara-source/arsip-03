@@ -6,7 +6,7 @@
 <title>Masuk — Nara Store</title>
 <meta name="description" content="Masuk ke Nara Store dengan akun Google Anda. Aman, cepat, tanpa kata sandi baru.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261210-6">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210-7">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -61,7 +61,7 @@
     <p>Masuk dengan Google untuk melanjutkan. Melihat-lihat katalog dan detail website tetap bisa tanpa login.</p>
   </div>
   <div class="panel" style="text-align:center">
-    <div class="alert err google-not-configured" style="display:none;text-align:left">Login Google belum dikonfigurasi. Pemilik website harus mengisi Google Client ID di <code>assets/js/config.js</code> dulu (lihat panduan di README.md). Tombol Google di bawah ini belum bisa dipakai sampai Client ID tersebut diisi.</div>
+    <div class="alert err google-not-configured" style="display:none;text-align:left">Login Google belum bisa digunakan saat ini. Silakan coba lagi nanti atau hubungi CS di support@sbmedia.my.id.</div>
     <div class="alert err" id="login-error" style="display:none;text-align:left"></div>
     <div data-google-btn style="display:flex;justify-content:center;margin:8px 0 4px;min-height:44px"></div>
     <p style="color:var(--muted);font-size:.9rem">Dengan masuk, Anda menyetujui <a href="syarat-ketentuan" style="color:var(--indigo);font-weight:700">Syarat &amp; Ketentuan</a> dan <a href="kebijakan-privasi" style="color:var(--indigo);font-weight:700">Kebijakan Privasi</a> Nara Store.</p>
@@ -70,7 +70,7 @@
       <ul class="check-list">
         <li>Nara Store tidak pernah meminta atau menyimpan kata sandi Google Anda.</li>
         <li>Google hanya membagikan nama, email, dan foto profil Anda setelah Anda menyetujuinya.</li>
-        <li>Kami hanya menyimpan nama, email, dan foto profil di browser Anda (localStorage) untuk menampilkan status login.</li>
+        <li>Kami hanya menerima nama, email, dan foto profil dari Google untuk menampilkan status login Anda.</li>
         <li>Keluar dari perangkat bersama dengan tombol "Keluar" di header setelah selesai.</li>
       </ul>
       <p style="margin-top:12px">Butuh bantuan login? Hubungi CS kami di <a href="mailto:support@sbmedia.my.id" style="color:var(--indigo);font-weight:700">support@sbmedia.my.id</a>.</p>
@@ -94,10 +94,10 @@
     <div class="foot-bottom">&copy; 2026 Nara Store. Seluruh hak cipta dilindungi.</div>
   </div>
 </footer>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/config.js?v=20261210-6"></script>
-<script src="assets/js/auth.js?v=20261210-6"></script>
-<script src="assets/js/app.js?v=20261210-6"></script>
-<script src="assets/js/cs-bot.js?v=20261210-6"></script>
+<script src="assets/js/data.js?v=20261210-7"></script>
+<script src="assets/js/config.js?v=20261210-7"></script>
+<script src="assets/js/auth.js?v=20261210-7"></script>
+<script src="assets/js/app.js?v=20261210-7"></script>
+<script src="assets/js/cs-bot.js?v=20261210-7"></script>
 </body>
 </html>

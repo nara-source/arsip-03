@@ -6,7 +6,7 @@
 <title>Jual Website — Nara Store</title>
 <meta name="description" content="Jual website buatanmu di Nara Store. Isi formulir, pasang listing, dan dapatkan pembeli dari seluruh Indonesia.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261210-6">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210-7">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -60,6 +60,7 @@
     <p>Pasang listing website buatanmu dan jangkau ribuan pembeli. Listing tersimpan dan langsung tampil di katalog.</p>
   </div>
 <div class="alert" id="sell-login-gate" style="display:none;background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe">Anda harus <b>masuk dengan Google</b> dulu untuk memasang listing. <a href="login?next=jual" style="text-decoration:underline;font-weight:800">Masuk dengan Google</a></div>
+  <div id="seller-panel"></div>
   <div class="panel">
     <div class="alert" id="sell-alert" role="status"></div>
     <form id="sell-form" novalidate>
@@ -79,7 +80,7 @@
         </div>
         <div class="field">
           <label for="sell-teknologi">Teknologi</label>
-          <input type="text" id="sell-teknologi" placeholder="Contoh: Next.js, Tailwind CSS, Supabase">
+          <input type="text" id="sell-teknologi" placeholder="Contoh: Next.js, Tailwind CSS, Laravel">
           <small>Pisahkan dengan koma.</small>
         </div>
         <div class="field full">
@@ -99,8 +100,7 @@
         <div class="field full">
           <label for="sell-images">Gambar Produk</label>
           <input type="file" id="sell-images" accept="image/jpeg,image/png,image/webp" multiple>
-          <small>Maksimal 5 gambar, tiap gambar maksimal 5 MB, format JPG, PNG, atau WebP. Gambar diunggah ke Forgebase Storage.</small>
-          <div class="upload-note" id="sell-forge-note" role="status"></div>
+          <small>Maksimal 5 gambar, tiap gambar maksimal 5 MB, format JPG, PNG, atau WebP.</small>
           <div class="upload-previews" id="sell-image-previews"></div>
           <div class="upload-total" id="sell-upload-total" style="display:none"></div>
           <div class="alert upload-status" id="sell-upload-status" style="display:none" role="status"></div>
@@ -139,11 +139,11 @@
     <div class="foot-bottom">&copy; 2026 Nara Store. Seluruh hak cipta dilindungi.</div>
   </div>
 </footer>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/config.js?v=20261210-6"></script>
-<script src="assets/js/auth.js?v=20261210-6"></script>
-<script src="assets/js/forge.js?v=20261210-6"></script>
-<script src="assets/js/app.js?v=20261210-6"></script>
-<script src="assets/js/cs-bot.js?v=20261210-6"></script>
+<script src="assets/js/data.js?v=20261210-7"></script>
+<script src="assets/js/config.js?v=20261210-7"></script>
+<script src="assets/js/auth.js?v=20261210-7"></script>
+<script src="assets/js/forge.js?v=20261210-7"></script>
+<script src="assets/js/app.js?v=20261210-7"></script>
+<script src="assets/js/cs-bot.js?v=20261210-7"></script>
 </body>
 </html>
