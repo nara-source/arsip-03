@@ -1,25 +1,10 @@
-// Nara Store — Integrasi Forgebase (pengganti Supabase) untuk upload gambar
-// dan penyimpanan listing penjual.
+// Nara Store — Upload gambar produk dan penyimpanan data.
 //
-// KONFIGURASI (di assets/js/config.js):
-//   FORGE_URL       = "https://forgebase.sbmedia.my.id"
-//   FORGE_ANON_KEY  = ""            <- ISI DULU, dari Forgebase project Nara Store
-//   FORGE_BUCKET    = "product_images"
-//
-// JUJUR SOAL KONFIGURASI:
-// Kalau FORGE_ANON_KEY masih kosong, upload TIDAK pura-pura berhasil ke
-// server. Gambar tetap bisa dipilih dan dilihat preview-nya, progress yang
-// tampil adalah progress baca file lokal (FileReader, persen nyata dari
-// byte yang dibaca), dan listing tersimpan lokal di localStorage dengan
-// catatan jelas "preview lokal, belum ter-upload ke server". Begitu anon
-// key diisi, upload sungguhan ke Forgebase Storage jalan tanpa ubah form.
-//
-// UPLOAD SUNGGUHAN (kalau Forgebase dikonfigurasi):
-// POST ke {FORGE_URL}/storage/v1/object/{bucket}/{path} memakai
-// XMLHttpRequest, jadi event upload.onprogress memberi persen nyata dari
-// byte yang benar-benar terkirim. Tombol "Pasang Listing" DINONAKTIFKAN
-// selama upload masih berjalan — submit tidak boleh mendahului upload,
-// karena itulah yang selama ini membuat upload gambar gagal.
+// Upload memakai XMLHttpRequest, jadi event upload.onprogress memberi
+// persen nyata dari byte yang benar-benar terkirim. Tombol "Pasang
+// Listing" DINONAKTIFKAN selama upload masih berjalan — submit tidak
+// boleh mendahului upload, karena itulah yang selama ini membuat
+// upload gambar gagal.
 
 var NARA_UPLOAD_MAX_FILES = 5;
 var NARA_UPLOAD_MAX_BYTES = 5 * 1024 * 1024; // 5 MB per gambar
@@ -27,10 +12,9 @@ var NARA_UPLOAD_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 var NARA_UPLOAD_ALLOWED_EXT = ["jpg", "jpeg", "png", "webp"];
 
 // Daftar gambar yang dipilih di form jual.
-// Tiap entri: { id, file, name, size, type, preview (dataURL thumbnail),
-//   status: "pending"|"uploading"|"done"|"failed"|"local",
-//   percent: 0-100, url: "" (URL publik Forgebase atau dataURL lokal),
-//   local: true|false, error: "" }
+// Tiap entri: { id, file, name, size, type, preview (thumbnail),
+//   status: "pending"|"uploading"|"done"|"failed",
+//   percent: 0-100, url: "", local: true|false, error: "" }
 var NARA_SELL_IMAGES = [];
 var NARA_UPLOAD_STATE = { uploading: false, current: null, totalBytes: 0, doneBytes: 0, xhr: null, reader: null };
 
@@ -70,7 +54,7 @@ function naraUploadSafeName(name) {
   return String(name || "gambar").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/-+/g, "-").slice(-80) || "gambar";
 }
 
-// ---------- Upload satu file ke Forgebase Storage (XHR, progress nyata) ----------
+// ---------- Upload satu file (XHR, progress nyata) ----------
 function forgeUploadImage(file, onProgress) {
   return new Promise(function (resolve, reject) {
     var path = "listings/" + Date.now() + "-" + Math.floor(Math.random() * 1000000) + "-" + naraUploadSafeName(file.name);
@@ -90,12 +74,12 @@ function forgeUploadImage(file, onProgress) {
         onProgress(100, file.size, file.size);
         resolve(forgePublicUrl(path));
       } else {
-        reject(new Error("Upload ke Forgebase gagal (HTTP " + xhr.status + ")."));
+        reject(new Error("Gambar gagal diunggah, coba lagi."));
       }
     };
     xhr.onerror = function () {
       NARA_UPLOAD_STATE.xhr = null;
-      reject(new Error("Upload ke Forgebase gagal: tidak bisa terhubung ke server."));
+      reject(new Error("Gambar gagal diunggah, coba lagi."));
     };
     xhr.onabort = function () {
       NARA_UPLOAD_STATE.xhr = null;
@@ -105,7 +89,7 @@ function forgeUploadImage(file, onProgress) {
   });
 }
 
-// ---------- Baca file lokal (mode tanpa anon key): progress baca nyata ----------
+// ---------- Baca file (mode tanpa konfigurasi server): progress baca nyata ----------
 function naraReadFileLocal(file, onProgress) {
   return new Promise(function (resolve, reject) {
     var reader = new FileReader();
@@ -130,7 +114,7 @@ function naraReadFileLocal(file, onProgress) {
   });
 }
 
-// ---------- Simpan listing ke database Forgebase (REST, tabel listings) ----------
+// ---------- Simpan listing (tabel listings) ----------
 function forgeSaveListing(item) {
   if (!forgeConfigured()) { return Promise.resolve({ saved: false, reason: "forge-not-configured" }); }
   var row = {
@@ -155,19 +139,18 @@ function forgeSaveListing(item) {
     },
     body: JSON.stringify(row)
   }).then(function (res) {
-    if (!res.ok) { throw new Error("Simpan ke Forgebase gagal (HTTP " + res.status + ")."); }
+    if (!res.ok) { throw new Error("Gagal menyimpan."); }
     return res.json().then(function (data) { return { saved: true, data: data }; });
   }).catch(function (err) {
     return { saved: false, reason: "forge-error", error: String(err && err.message ? err.message : err) };
   });
 }
 
-// ---------- Simpan pesanan ke database Forgebase (REST, tabel orders) ----------
-// Pesanan disimpan dengan email dan nama pembeli dari akun Google yang
-// login. Kalau Forgebase belum dikonfigurasi atau simpan gagal, pesanan
-// belum dikonfigurasi atau simpan gagal, pesanan tetap tersimpan lokal
-// dan checkout TIDAK diblokir — fungsi ini mengembalikan { saved: false }
-// tanpa melempar error.
+// ---------- Simpan pesanan (tabel orders) ----------
+// Pesanan disimpan dengan email dan nama pembeli dari akun yang login.
+// Kalau penyimpanan gagal, pesanan tetap tersimpan di akun dan checkout
+// TIDAK diblokir — fungsi ini mengembalikan { saved: false } tanpa
+// melempar error.
 function forgeSaveOrder(order) {
   if (!forgeConfigured()) { return Promise.resolve({ saved: false, reason: "forge-not-configured" }); }
   var row = {
@@ -190,18 +173,65 @@ function forgeSaveOrder(order) {
     },
     body: JSON.stringify(row)
   }).then(function (res) {
-    if (!res.ok) { throw new Error("Simpan ke Forgebase gagal (HTTP " + res.status + ")."); }
+    if (!res.ok) { throw new Error("Gagal menyimpan."); }
     return res.json().then(function (data) { return { saved: true, data: data }; });
   }).catch(function (err) {
     return { saved: false, reason: "forge-error", error: String(err && err.message ? err.message : err) };
   });
 }
 
+// ---------- Simpan status pendaftaran penjual (tabel sellers) ----------
+// Dipanggil saat penjual menandai sudah transfer (status "pending").
+// Pemilik toko menyetujui lewat baris yang sama: ubah status menjadi
+// "disetujui" dan isi berlaku_sampai (1 tahun dari tanggal disetujui).
+// Perubahan itu dibaca kembali lewat forgeGetSeller saat halaman Jual
+// dibuka. Tidak memblokir kalau penyimpanan gagal.
+function forgeSaveSeller(email, rec) {
+  if (!forgeConfigured()) { return Promise.resolve({ saved: false, reason: "forge-not-configured" }); }
+  var row = {
+    email: String(email || "").toLowerCase(),
+    kode_unik: rec.kode || "",
+    status: rec.status || "belum_bayar",
+    tanggal_bayar: rec.tanggalBayar || null,
+    berlaku_sampai: rec.berlakuSampai || null
+  };
+  return fetch(forgeBaseUrl() + "/rest/v1/sellers", {
+    method: "POST",
+    headers: {
+      "apikey": forgeAnonKey(),
+      "Authorization": "Bearer " + forgeAnonKey(),
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=representation"
+    },
+    body: JSON.stringify(row)
+  }).then(function (res) {
+    if (!res.ok) { throw new Error("Gagal menyimpan."); }
+    return res.json().then(function (data) { return { saved: true, data: data }; });
+  }).catch(function (err) {
+    return { saved: false, reason: "forge-error", error: String(err && err.message ? err.message : err) };
+  });
+}
+function forgeGetSeller(email) {
+  if (!forgeConfigured()) { return Promise.resolve(null); }
+  var q = encodeURIComponent(String(email || "").toLowerCase());
+  return fetch(forgeBaseUrl() + "/rest/v1/sellers?email=eq." + q + "&select=email,kode_unik,status,tanggal_bayar,berlaku_sampai&order=created_at.desc&limit=1", {
+    headers: {
+      "apikey": forgeAnonKey(),
+      "Authorization": "Bearer " + forgeAnonKey()
+    }
+  }).then(function (res) {
+    if (!res.ok) { throw new Error("Gagal memuat."); }
+    return res.json();
+  }).then(function (data) {
+    if (Array.isArray(data) && data.length) { return data[0]; }
+    return null;
+  }).catch(function () { return null; });
+}
+
 // ---------- UI upload di form jual ----------
 function naraUploadStatusEl() { return document.getElementById("sell-upload-status"); }
 function naraUploadTotalEl() { return document.getElementById("sell-upload-total"); }
 function naraUploadPreviewsEl() { return document.getElementById("sell-image-previews"); }
-function naraUploadNoteEl() { return document.getElementById("sell-forge-note"); }
 
 function updateSellSubmitState() {
   var submit = document.getElementById("sell-submit");
@@ -211,6 +241,15 @@ function updateSellSubmitState() {
     submit.disabled = true;
     submit.title = "Masuk dengan Google dulu untuk memasang listing.";
     return;
+  }
+  // Menjual hanya untuk akun yang pendaftarannya sudah disetujui.
+  if (typeof getSellerStatus === "function") {
+    var st = getSellerStatus(user.email);
+    if (st.status !== "disetujui") {
+      submit.disabled = true;
+      submit.title = "Selesaikan pendaftaran penjual dulu untuk memasang listing.";
+      return;
+    }
   }
   if (NARA_UPLOAD_STATE.uploading) {
     submit.disabled = true;
@@ -225,22 +264,12 @@ function renderSellUploadUI() {
   var previews = naraUploadPreviewsEl();
   var status = naraUploadStatusEl();
   var total = naraUploadTotalEl();
-  var note = naraUploadNoteEl();
-  if (note) {
-    if (forgeConfigured()) {
-      note.textContent = "Gambar diunggah ke Forgebase Storage (bucket " + forgeBucketName() + ").";
-      note.className = "upload-note ok";
-    } else {
-      note.textContent = "Upload ke Forgebase belum dikonfigurasi (anon key kosong) — gambar disimpan sebagai preview lokal sementara, listing tersimpan lokal.";
-      note.className = "upload-note warn";
-    }
-  }
   if (previews) {
     previews.innerHTML = NARA_SELL_IMAGES.map(function (img) {
       var statusText = img.status === "done"
-        ? (img.local ? "Preview lokal — belum ter-upload ke server" : "Ter-upload 100%")
+        ? "Selesai"
         : img.status === "failed"
-          ? ("Gagal: " + (img.error || "upload gagal"))
+          ? ("Gagal: " + (img.error || "coba lagi"))
           : img.status === "uploading"
             ? ("Mengunggah… " + img.percent + "%")
             : "Menunggu giliran…";
@@ -268,7 +297,7 @@ function renderSellUploadUI() {
     } else if (NARA_SELL_IMAGES.length) {
       var okCount = NARA_SELL_IMAGES.filter(function (i) { return i.status === "done"; }).length;
       total.style.display = "block";
-      total.innerHTML = '<div class="upload-total-label">' + (forgeConfigured() ? "Upload selesai: " : "Preview lokal siap: ") + okCount + ' dari ' + NARA_SELL_IMAGES.length + ' gambar</div>';
+      total.innerHTML = '<div class="upload-total-label">' + okCount + ' dari ' + NARA_SELL_IMAGES.length + ' gambar siap</div>';
     } else {
       total.style.display = "none";
       total.innerHTML = "";

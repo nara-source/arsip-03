@@ -172,10 +172,13 @@ const LISTINGS = [
 
 const KATEGORI = ["Semua", "Toko Online", "Landing Page", "Company Profile", "Blog & Media", "Pendidikan", "Undangan Digital", "Kesehatan", "SaaS & Dashboard", "Portofolio", "Kuliner", "Properti"];
 
-// Listing tambahan dari form Jual (localStorage) digabung saat runtime
+// Listing tambahan dari form Jual digabung saat halaman dimuat.
+// Listing yang masih menunggu persetujuan (status "pending") TIDAK
+// tampil di katalog publik.
 function getAllListings() {
   let tambahan = [];
   try { tambahan = JSON.parse(localStorage.getItem("nara_custom_listings") || "[]"); } catch (e) {}
+  tambahan = tambahan.filter(function (l) { return !l.status || l.status !== "pending"; });
   return [...tambahan, ...LISTINGS];
 }
 function getListingById(id) {

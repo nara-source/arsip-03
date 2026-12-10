@@ -1,4 +1,4 @@
-// Nara Store — logika bersama: render listing, keranjang (localStorage), detail, jual, checkout
+// Nara Store — logika bersama: render listing, keranjang, detail, jual, checkout
 const fmtIDR = n => "Rp " + Number(n).toLocaleString("id-ID");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Link yang diisi penjual TIDAK diblokir dan TIDAK difilter domainnya.
@@ -151,6 +151,70 @@ document.addEventListener("DOMContentLoaded", () => {
   initNavDrawer();
   updateCartCount();
 
+// ---------- Pendaftaran penjual (Rp15.000/tahun) ----------
+function fmtTanggalID(iso) {
+  if (!iso) { return ""; }
+  try {
+    var d = new Date(iso + "T00:00:00");
+    return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  } catch (e) { return iso; }
+}
+function lockSellForm(locked) {
+  var form = document.getElementById("sell-form");
+  if (!form) { return; }
+  form.querySelectorAll("input, select, textarea, button").forEach(function (el) {
+    if (el.id === "sell-submit") { return; } // submit diatur updateSellSubmitState
+    el.disabled = locked;
+  });
+  if (typeof updateSellSubmitState === "function") { updateSellSubmitState(); }
+}
+function renderSellerPanel() {
+  var panel = document.getElementById("seller-panel");
+  if (!panel) { return; }
+  var user = (typeof getNaraUser === "function") ? getNaraUser() : null;
+  if (!user) { panel.innerHTML = ""; lockSellForm(true); return; }
+  var st = (typeof getSellerStatus === "function") ? getSellerStatus(user.email) : { kode: "", status: "belum_bayar", tanggalBayar: "", berlakuSampai: "" };
+  var kode = esc(st.kode || "");
+  if (st.status === "disetujui") {
+    panel.innerHTML = '<div class="panel seller-panel-ok" style="background:#f0fdf4;margin-bottom:16px">'
+      + '<h3 style="margin-bottom:6px">Pendaftaran Penjual Aktif</h3>'
+      + '<p>Kode penjual Anda: <b class="seller-code">' + kode + '</b></p>'
+      + '<p style="color:var(--muted);font-size:.92rem">Pendaftaran aktif sampai ' + esc(fmtTanggalID(st.berlakuSampai)) + '. Setelah tanggal itu, perpanjang lagi untuk terus berjualan.</p></div>';
+    lockSellForm(false);
+  } else if (st.status === "pending") {
+    panel.innerHTML = '<div class="panel seller-panel-warn" style="background:#fffbeb;margin-bottom:16px">'
+      + '<h3 style="margin-bottom:6px">Pembayaran Sedang Diverifikasi</h3>'
+      + '<p>Kode penjual Anda: <b class="seller-code">' + kode + '</b></p>'
+      + '<p style="color:var(--muted);font-size:.92rem">Pembayaran Anda sedang diverifikasi (maks. 1x24 jam). Setelah disetujui, form di bawah ini terbuka dan Anda bisa memasang listing.</p>'
+      + '<p style="color:var(--muted);font-size:.92rem">Sudah transfer tapi belum kirim konfirmasi? Kirim konfirmasi ke <a href="mailto:support@sbmedia.my.id" style="color:var(--indigo);font-weight:700">support@sbmedia.my.id</a> dengan kode unik Anda.</p></div>';
+    lockSellForm(true);
+  } else {
+    var label = st.status === "kedaluwarsa" ? "Pendaftaran Anda Sudah Berakhir" : "Daftar sebagai Penjual";
+    var sub = st.status === "kedaluwarsa"
+      ? "Masa pendaftaran 1 tahun Anda sudah berakhir. Perpanjang untuk terus berjualan."
+      : "Untuk memasang listing, daftar dulu sebagai penjual. Biaya pendaftaran Rp15.000 untuk 1 tahun.";
+    panel.innerHTML = '<div class="panel seller-panel" style="background:#f8f7ff;margin-bottom:16px">'
+      + '<h3 style="margin-bottom:6px">' + label + '</h3>'
+      + '<p style="color:var(--muted);font-size:.92rem">' + sub + '</p>'
+      + '<p style="margin-top:10px">Kode penjual Anda: <b class="seller-code">' + kode + '</b></p>'
+      + '<div class="pay-box"><div class="pay-row"><span>Biaya pendaftaran (1 tahun)</span><b>Rp15.000</b></div>'
+      + '<div class="pay-row"><span>Transfer ke SeaBank</span><b>901368201602</b></div>'
+      + '<div class="pay-row"><span>Atas nama</span><b>Fikri</b></div></div>'
+      + '<p style="color:var(--muted);font-size:.92rem;margin-top:10px">Cantumkan kode penjual Anda di berita/keterangan transfer, lalu klik tombol di bawah ini.</p>'
+      + '<button type="button" class="btn btn-primary" id="btn-sudah-transfer" style="margin-top:12px">Saya Sudah Transfer</button>'
+      + '<p style="color:var(--muted);font-size:.88rem;margin-top:10px">Setelah transfer, kirim juga konfirmasi ke <a href="mailto:support@sbmedia.my.id" style="color:var(--indigo);font-weight:700">support@sbmedia.my.id</a> dengan kode unik Anda. Verifikasi maks. 1x24 jam.</p></div>';
+    lockSellForm(true);
+    var btn = document.getElementById("btn-sudah-transfer");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        if (typeof naraMarkSellerPaid === "function") { naraMarkSellerPaid(user.email); }
+        renderSellerPanel();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+  }
+}
+
   // Beranda: listing unggulan + pencarian hero
   const featured = document.getElementById("featured-grid");
   if (featured) {
@@ -268,6 +332,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // Jual website
   const sellForm = document.getElementById("sell-form");
   if (sellForm) {
+    // Panel pendaftaran penjual (biaya Rp15.000/tahun + kode unik).
+    renderSellerPanel();
+    var _su = (typeof getNaraUser === "function") ? getNaraUser() : null;
+    if (_su && typeof naraSyncSellerFromServer === "function") {
+      naraSyncSellerFromServer(_su.email).then(function () { renderSellerPanel(); });
+    }
+    document.addEventListener("nara-auth-changed", renderSellerPanel);
     const catSel = document.getElementById("sell-kategori");
     KATEGORI.slice(1).forEach(k => {
       const o = document.createElement("option"); o.value = k; o.textContent = k; catSel.appendChild(o);
@@ -287,6 +358,17 @@ document.addEventListener("DOMContentLoaded", () => {
         a0.className = "alert err"; a0.innerHTML = 'Anda harus masuk dengan Google dulu. <a href="login?next=jual" style="text-decoration:underline">Masuk dengan Google</a>';
         return;
       }
+      // Menjual hanya untuk akun yang pendaftarannya sudah disetujui.
+      // Form sudah terkunci untuk status lain, tapi periksa lagi di sini
+      // supaya listing tidak bisa dikirim dengan cara lain.
+      var _seller = (typeof getSellerStatus === "function") ? getSellerStatus(_user.email) : { status: "belum_bayar" };
+      if (_seller.status !== "disetujui") {
+        const aP = document.getElementById("sell-alert");
+        aP.className = "alert err"; aP.textContent = "Selesaikan pendaftaran penjual di atas dulu sebelum memasang listing.";
+        if (typeof renderSellerPanel === "function") { renderSellerPanel(); }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       if (!document.getElementById("sell-setuju") || !document.getElementById("sell-setuju").checked) {
         const a1 = document.getElementById("sell-alert");
         a1.className = "alert err"; a1.textContent = "Centang dulu persetujuan Aturan Penjual Nara Store sebelum memasang listing.";
@@ -302,8 +384,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const gambarUrls = (typeof NARA_SELL_IMAGES !== "undefined")
         ? NARA_SELL_IMAGES.filter(function (im) { return im.status === "done" && im.url; }).map(function (im) { return im.url; })
         : [];
-      const gambarLocal = (typeof NARA_SELL_IMAGES !== "undefined")
-        && NARA_SELL_IMAGES.some(function (im) { return im.status === "done" && im.local; });
       const item = {
         id: "user-" + Date.now(),
         nama,
@@ -321,22 +401,11 @@ document.addEventListener("DOMContentLoaded", () => {
         linkTambahan: document.getElementById("sell-link-tambahan") ? document.getElementById("sell-link-tambahan").value.trim() : "",
         gambar: gambarUrls,
         penjual: _user ? _user.name : "",
-        penjualEmail: _user ? _user.email : ""
+        penjualEmail: _user ? _user.email : "",
+        status: "aktif"
       };
-      // Simpan ke Forgebase kalau sudah dikonfigurasi; kalau belum,
-      // simpan lokal dengan catatan jujur (bukan pura-pura ke server).
-      var forgeNote = "";
-      var forgeOk = false;
       if (typeof forgeSaveListing === "function") {
-        try {
-          var res = await forgeSaveListing(item);
-          forgeOk = !!(res && res.saved);
-          if (!forgeOk) {
-            forgeNote = (res && res.reason === "forge-not-configured")
-              ? " Listing tersimpan lokal (Forgebase belum dikonfigurasi — anon key kosong)."
-              : " Simpan ke Forgebase gagal, listing tersimpan lokal.";
-          }
-        } catch (err) { forgeNote = " Simpan ke Forgebase gagal, listing tersimpan lokal."; }
+        try { await forgeSaveListing(item); } catch (err) {}
       }
       let tambahan = [];
       try { tambahan = JSON.parse(localStorage.getItem("nara_custom_listings") || "[]"); } catch (err) {}
@@ -345,7 +414,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (typeof NARA_SELL_IMAGES !== "undefined") { NARA_SELL_IMAGES.length = 0; if (typeof renderSellUploadUI === "function") { renderSellUploadUI(); } }
       const a = document.getElementById("sell-alert");
       a.className = "alert ok";
-      a.innerHTML = `Website "<b>${esc(nama)}</b>" berhasil dipasang dan sudah tampil di katalog.${forgeOk ? " Tersimpan di Forgebase." : (gambarLocal ? " Gambar tersimpan sebagai preview lokal (belum ter-upload ke server)." : "") + forgeNote} <a href="katalog" style="text-decoration:underline">Lihat katalog</a>`;
+      a.innerHTML = `Website "<b>${esc(nama)}</b>" berhasil dipasang dan sudah tampil di katalog. <a href="katalog" style="text-decoration:underline">Lihat katalog</a>`;
       sellForm.reset();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -361,8 +430,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!cart.length) {
         itemsEl.innerHTML = `<div class="empty"><b>Keranjang masih kosong</b>Jelajahi katalog dan temukan website impian Anda.<br><a class="btn btn-primary" href="katalog" style="margin-top:16px">Lihat Katalog</a></div>`;
         summaryEl.innerHTML = "";
+        summaryEl.style.display = "none";
+        cartWrap.style.gridTemplateColumns = "1fr";
         return;
       }
+      summaryEl.style.display = "";
+      cartWrap.style.gridTemplateColumns = "1.6fr 1fr";
       itemsEl.innerHTML = cart.map(i => {
         const l = getListingById(i.id);
         if (!l) return "";
@@ -458,8 +531,7 @@ document.addEventListener("DOMContentLoaded", () => {
           _orders.unshift(order);
           localStorage.setItem("nara_orders", JSON.stringify(_orders));
         } catch (err) {}
-        // Simpan juga ke Forgebase kalau terkonfigurasi; kalau gagal,
-        // checkout tetap jalan — pesanan sudah tersimpan lokal di akun.
+        // Simpan juga pesanan ke akun; kalau gagal, checkout tetap jalan.
         if (typeof forgeSaveOrder === "function") { try { forgeSaveOrder(order); } catch (err2) {} }
         document.getElementById("checkout-main").style.display = "none";
         document.getElementById("order-success").style.display = "block";

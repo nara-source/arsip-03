@@ -1,10 +1,10 @@
-// Nara Store — Bot CS Otomatis (tanpa backend, murni JavaScript)
+// Nara Store — Bot CS Otomatis
 // Basis pengetahuan: pencocokan kata kunci atas pertanyaan seputar Nara Store.
 // Bot ini JUJUR: di luar pengetahuannya ia mengatakan tidak tahu dan
 // mengarahkan ke email CS. Hal SANGAT MENDESAK langsung diarahkan ke email
 // support@sbmedia.my.id — jangan suruh user menunggu bot untuk hal mendesak.
 var CS_BOT_EMAIL = "support@sbmedia.my.id";
-var CS_BOT_QUICK_REPLIES = ["Cara membeli", "Cara menjual", "Metode pembayaran", "Refund", "Hubungi CS"];
+var CS_BOT_QUICK_REPLIES = ["Cara membeli", "Cara menjual", "Biaya pendaftaran", "Metode pembayaran", "Refund", "Hubungi CS"];
 
 var CS_BOT_URGENT_KEYWORDS = [
   "sudah bayar", "sudah membayar", "bayar tapi", "sudah transfer", "uang sudah",
@@ -23,8 +23,33 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["cara menjual", "cara jual", "gimana jual", "jual website", "menjadi penjual", "jadi penjual", "pasang listing"],
-    answer: "Cara menjual di Nara Store: 1) Masuk dengan akun Google di halaman Masuk — menjual WAJIB login, karena data penjual disimpan di Forgebase. 2) Baca Aturan Penjual sampai selesai. 3) Buka Jual Website, isi nama, kategori, harga, deskripsi, teknologi, link demo (bebas, tidak diblokir) dan link tambahan, lalu unggah gambar produk (maks. 5 gambar, tiap gambar maks. 5 MB) — tunggu sampai upload 100% baru klik Pasang Listing. 4) Centang persetujuan Aturan Penjual, lalu pasang listing. Listing langsung tampil di katalog. Ingat: deskripsi harus jujur, karya harus asli milik Anda, dan file wajib dikirim maks. 1x24 jam.",
+    answer: "Cara menjual di Nara Store: 1) Masuk dengan akun Google di halaman Masuk — menjual WAJIB login. 2) Daftar sebagai penjual di halaman Jual Website: biaya pendaftaran Rp15.000 untuk 1 tahun, bayar via transfer SeaBank, lalu tunggu persetujuan (maks. 1x24 jam). 3) Baca Aturan Penjual sampai selesai. 4) Setelah pendaftaran disetujui, isi nama, kategori, harga, deskripsi, teknologi, link demo (bebas, tidak diblokir) dan link tambahan, lalu unggah gambar produk (maks. 5 gambar, tiap gambar maks. 5 MB) — tunggu sampai upload 100% baru klik Pasang Listing. 5) Centang persetujuan Aturan Penjual, lalu pasang listing. Listing langsung tampil di katalog. Ingat: deskripsi harus jujur, karya harus asli milik Anda, dan file wajib dikirim maks. 1x24 jam.",
     link: { text: "Baca Aturan Penjual", href: "aturan-penjual" }
+  },
+  {
+    keys: ["biaya pendaftaran", "pendaftaran penjual", "daftar jual", "biaya daftar", "berapa biaya pendaftaran", "biaya jual"],
+    answer: "Biaya pendaftaran penjual Nara Store adalah Rp15.000 untuk 1 tahun. Setelah disetujui, Anda bisa memasang listing selama 1 tahun. Kalau masa pendaftaran habis, perpanjang lagi dengan biaya yang sama. Pembayaran hanya via transfer SeaBank — nomor rekening tercantum di halaman Jual Website setelah Anda login.",
+    link: { text: "Buka Jual Website", href: "jual" }
+  },
+  {
+    keys: ["cara membayar biaya pendaftaran", "bayar pendaftaran", "cara bayar pendaftaran", "seabank", "transfer pendaftaran", "nomor rekening", "rekening seabank", "bayar daftar"],
+    answer: "Cara membayar biaya pendaftaran penjual (Rp15.000/tahun): transfer ke SeaBank 901368201602 a/n Fikri. Cantumkan kode unik penjual Anda di berita/keterangan transfer — kode itu tampil di halaman Jual Website setelah Anda login. Setelah transfer, klik \"Saya Sudah Transfer\" di halaman Jual Website, lalu kirim juga konfirmasi ke support@sbmedia.my.id dengan kode unik Anda.",
+    link: { text: "Buka Jual Website", href: "jual" }
+  },
+  {
+    keys: ["kode unik", "kode penjual", "kode saya", "kode pendaftaran"],
+    answer: "Kode unik penjual adalah kode identitas Anda sebagai penjual, formatnya NS-XXXXXX. Kode ini tampil di halaman Jual Website setelah Anda login. Cantumkan kode ini di berita transfer saat membayar biaya pendaftaran, dan sertakan juga saat mengirim konfirmasi ke support@sbmedia.my.id. Kode ini dipakai untuk mencocokkan pembayaran Anda dengan akun Anda.",
+    link: { text: "Buka Jual Website", href: "jual" }
+  },
+  {
+    keys: ["sudah transfer biaya pendaftaran", "verifikasi pembayaran", "berapa lama verifikasi", "konfirmasi pembayaran", "status pending", "menunggu verifikasi", "sudah transfer"],
+    answer: "Verifikasi pembayaran pendaftaran penjual maks. 1x24 jam setelah Anda klik \"Saya Sudah Transfer\" dan mengirim konfirmasi ke support@sbmedia.my.id dengan kode unik Anda. Selama menunggu, status Anda \"pending\" dan form jual masih terkunci. Setelah disetujui, form terbuka dan Anda bisa memasang listing.",
+    link: { text: "Buka Jual Website", href: "jual" }
+  },
+  {
+    keys: ["listing pending", "listing belum tampil", "kenapa listing", "belum tampil", "listing saya", "listing tidak tampil"],
+    answer: "Listing belum tampil biasanya karena pendaftaran penjual Anda belum disetujui atau pembayaran belum terverifikasi. Cek status Anda di halaman Jual Website: kalau masih \"pending\", tunggu verifikasi maks. 1x24 jam. Kalau belum bayar, selesaikan dulu biaya pendaftaran Rp15.000 via transfer SeaBank. Kalau sudah lewat 1x24 jam, email CS di support@sbmedia.my.id dengan kode unik Anda.",
+    link: { text: "Buka Jual Website", href: "jual" }
   },
   {
     keys: ["login google", "masuk google", "cara login", "cara masuk", "sign in", "daftar", "buat akun", "login"],
@@ -38,12 +63,12 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["biaya layanan", "komisi", "berapa biaya", "harga website", "harga web", "biaya"],
-    answer: "Harga setiap website tercantum di katalog dan halaman detail, dalam Rupiah (mulai Rp 350.000). Biaya layanan Nara Store adalah 2% dari total belanja pembeli, ditambahkan saat checkout — sama di Keranjang dan Checkout, tidak ada biaya tersembunyi lain. Contoh: website Rp 1.000.000, biaya layanan Rp 20.000, total bayar Rp 1.020.000. Tidak ada biaya pasang listing bagi penjual.",
+    answer: "Harga setiap website tercantum di katalog dan halaman detail, dalam Rupiah (mulai Rp 350.000). Biaya layanan Nara Store adalah 2% dari total belanja pembeli, ditambahkan saat checkout — sama di Keranjang dan Checkout, tidak ada biaya tersembunyi lain. Contoh: website Rp 1.000.000, biaya layanan Rp 20.000, total bayar Rp 1.020.000. Penjual juga membayar biaya pendaftaran Rp15.000 untuk 1 tahun sebelum bisa memasang listing.",
     link: { text: "Lihat Katalog", href: "katalog" }
   },
   {
     keys: ["metode pembayaran", "cara bayar", "pembayaran", "qris", "transfer", "tripay", "e-wallet", "gopay", "ovo", "dana", "bayar"],
-    answer: "Metode pembayaran Nara Store: QRIS (scan dari semua aplikasi pembayaran), Transfer Bank (BCA, Mandiri, BRI, BNI), Tripay (virtual account dan gerai retail Alfamart/Indomaret), dan E-Wallet (GoPay, OVO, DANA, ShopeePay). Pilih salah satu saat checkout. Catatan: checkout di versi ini masih simulasi — pembayaran nyata diproses lewat penyedia pembayaran setelah integrasi aktif.",
+    answer: "Metode pembayaran untuk pembelian di Nara Store: QRIS (scan dari semua aplikasi pembayaran), Transfer Bank (BCA, Mandiri, BRI, BNI), Tripay (virtual account dan gerai retail Alfamart/Indomaret), dan E-Wallet (GoPay, OVO, DANA, ShopeePay). Pilih salah satu saat checkout.",
     link: { text: "Lihat Checkout", href: "checkout" }
   },
   {
@@ -68,7 +93,7 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["lacak", "pesanan", "status pesanan", "nomor order", "nomor pesanan", "riwayat pesanan", "cek pesanan"],
-    answer: "Lacak pesanan Anda di halaman Pesanan Saya: masukkan nomor pesanan (format NS-2026-XXXXXX) di kolom pencarian di sana. Status pesanan: Pesanan dibuat, Menunggu pembayaran, Pembayaran terkonfirmasi, File dikirim, lalu Selesai. Riwayat pesanan tersimpan di browser perangkat ini.",
+    answer: "Lacak pesanan Anda di halaman Pesanan Saya: masukkan nomor pesanan (format NS-2026-XXXXXX) di kolom pencarian di sana. Status pesanan: Pesanan dibuat, Menunggu pembayaran, Pembayaran terkonfirmasi, File dikirim, lalu Selesai. Riwayat pesanan tersimpan di akun Anda.",
     link: { text: "Buka Pesanan Saya", href: "pesanan" }
   },
   {
@@ -78,7 +103,7 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["akun", "keamanan", "kata sandi", "password", "privasi", "data pribadi"],
-    answer: "Keamanan akun Anda: Nara Store memakai login Google (Google Identity Services) dan tidak pernah meminta atau menyimpan kata sandi Google Anda. Data login (nama, email, foto) hanya tersimpan di browser Anda. Jangan bagikan kode OTP atau kata sandi ke siapa pun — tim Nara Store tidak akan pernah memintanya. Jika Anda menduga akun diretas, itu hal mendesak: segera email CS.",
+    answer: "Keamanan akun Anda: Nara Store memakai login Google dan tidak pernah meminta atau menyimpan kata sandi Google Anda. Nara Store hanya menerima nama, email, dan foto profil dari Google setelah Anda menyetujuinya. Jangan bagikan kode OTP atau kata sandi ke siapa pun — tim Nara Store tidak akan pernah memintanya. Jika Anda menduga akun diretas, itu hal mendesak: segera email CS.",
     link: { text: "Baca Kebijakan Privasi", href: "kebijakan-privasi" }
   },
   {
@@ -88,7 +113,7 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["apa itu nara store", "tentang nara", "nara store itu apa"],
-    answer: "Nara Store adalah marketplace jual beli website siap pakai di narastore.sbmedia.my.id — untuk toko online, landing page, company profile, blog, website sekolah, undangan digital, dan lainnya. Pembeli memilih, membayar aman, dan menerima file maks. 1x24 jam. Penjual memasang listing setelah login Google dan menyetujui Aturan Penjual.",
+    answer: "Nara Store adalah marketplace jual beli website siap pakai di narastore.sbmedia.my.id — untuk toko online, landing page, company profile, blog, website sekolah, undangan digital, dan lainnya. Pembeli memilih, membayar aman, dan menerima file maks. 1x24 jam. Penjual memasang listing setelah login Google, menyelesaikan pendaftaran penjual (Rp15.000/tahun), dan menyetujui Aturan Penjual.",
     link: { text: "Tentang Nara Store", href: "tentang" }
   }
 ];
@@ -103,8 +128,13 @@ function csBotIsUrgent(text) {
 function findBotReply(input) {
   var raw = String(input || "").trim();
   var t = csBotNormalize(raw);
-  if (!t) { return { urgent: false, text: "Silakan tulis pertanyaan Anda, misalnya: cara membeli, metode pembayaran, atau refund." }; }
-  if (csBotIsUrgent(raw)) {
+  if (!t) { return { urgent: false, text: "Silakan tulis pertanyaan Anda, misalnya: cara membeli, cara menjual, biaya pendaftaran, metode pembayaran, atau refund." }; }
+  // Pertanyaan soal pendaftaran penjual bukan hal mendesak — jawab
+  // langsung, jangan lempar ke email CS.
+  var isSellerFee = t.indexOf("pendaftaran") !== -1 || t.indexOf("kode unik") !== -1
+    || t.indexOf("seabank") !== -1 || t.indexOf("kode penjual") !== -1
+    || t.indexOf("listing pending") !== -1 || t.indexOf("listing belum tampil") !== -1;
+  if (!isSellerFee && csBotIsUrgent(raw)) {
     return {
       urgent: true,
       text: "Ini hal mendesak — jangan menunggu bot. Segera email CS Nara Store di support@sbmedia.my.id dan sertakan nomor order Anda (format NS-2026-XXXXXX), bukti pembayaran, dan bukti masalah (screenshot atau pesan terkait). Tim CS memprioritaskan kasus seperti ini: pembayaran sudah dilakukan tapi file tidak diterima, akun diretas/dicuri, penipuan, website berbahaya/malware, atau sengketa besar.",
@@ -121,7 +151,7 @@ function findBotReply(input) {
   if (best) { return { urgent: false, text: best.answer, link: best.link }; }
   return {
     urgent: false,
-    text: "Maaf, saya belum tahu jawaban untuk pertanyaan itu. Bot CS ini hanya bisa menjawab seputar Nara Store: cara membeli, cara menjual, login Google, harga dan biaya layanan 2%, metode pembayaran, pengiriman file, garansi, aturan penjual, refund, lacak pesanan, katalog, dan keamanan akun. Untuk pertanyaan di luar itu, silakan email CS di support@sbmedia.my.id — tim manusia akan membantu Anda."
+    text: "Maaf, saya belum tahu jawaban untuk pertanyaan itu. Bot CS ini hanya bisa menjawab seputar Nara Store: cara membeli, cara menjual, biaya pendaftaran penjual, login Google, harga dan biaya layanan 2%, metode pembayaran, pengiriman file, garansi, aturan penjual, refund, lacak pesanan, katalog, dan keamanan akun. Untuk pertanyaan di luar itu, silakan email CS di support@sbmedia.my.id — tim manusia akan membantu Anda."
   };
 }
 
@@ -206,7 +236,7 @@ function csBotInitWidget() {
     var v = inp.value.trim();
     if (v) { csBotAsk(v); }
   });
-  csBotAddMessage("Halo! Saya Bot CS Nara Store. Saya bisa menjawab seputar cara membeli, cara menjual, login Google, pembayaran, pengiriman file, garansi, aturan penjual, refund, dan lacak pesanan. Silakan pilih balasan cepat di bawah atau tulis pertanyaan Anda.", "bot");
+  csBotAddMessage("Halo! Saya Bot CS Nara Store. Saya bisa menjawab seputar cara membeli, cara menjual, biaya pendaftaran penjual, login Google, pembayaran, pengiriman file, garansi, aturan penjual, refund, dan lacak pesanan. Silakan pilih balasan cepat di bawah atau tulis pertanyaan Anda.", "bot");
 }
 if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", csBotInitWidget);

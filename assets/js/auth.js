@@ -1,20 +1,27 @@
-// Nara Store — Autentikasi Google (Google Identity Services / GIS)
-// Menyimpan user login di localStorage key "nara_user":
-// { name, email, picture, provider: "google", sub, loginAt }
+// Nara Store — Autentikasi Google.
 // Browsing (katalog, detail, beranda) bebas tanpa login. MEMBELI
 // dan MENJUAL wajib login Google.
-// Tanpa GOOGLE_CLIENT_ID yang valid, login Google tidak diinisialisasi dan
-// halaman login menampilkan pesan jujur "belum dikonfigurasi".
+// Setelah login, pengguna kembali ke halaman terakhir yang dilihat.
 var NARA_USER_KEY = "nara_user";
 var NARA_LAST_PAGE_KEY = "nara_last_page";
+
+// ---------- Kode unik & status pendaftaran penjual ----------
+// Setiap akun yang login punya kode unik yang stabil (format NS-XXXXXX),
+// dihitung dari email dan ID akun Google — sama setiap kali login.
+// Kode ini dicantumkan di berita transfer biaya pendaftaran, supaya
+// pemilik toko bisa mencocokkan pembayaran dengan akun yang mendaftar.
+// Status penjual: "belum_bayar" -> "pending" (menunggu verifikasi) ->
+// "disetujui" (boleh jual, berlaku 1 tahun) -> "kedaluwarsa".
+var NARA_SELLER_KEY_PREFIX = "nara_seller_";
+var NARA_SELLER_FEE = 15000; // Rp15.000 per tahun
 
 // ---------- Kembali ke halaman terakhir setelah login ----------
 // Setiap pengalihan ke login membawa parameter next (misal
 // login?next=detail?id=toko-fashion). Kalau tidak ada next, halaman
-// terakhir disimpan di localStorage "nara_last_page" sebelum pengalihan
-// (atau dari referrer saat membuka halaman login). Setelah login Google
-// berhasil, user kembali ke halaman itu, bukan selalu ke beranda.
-// Hanya path internal yang diterima — URL eksternal ditolak.
+// terakhir disimpan sebelum pengalihan (atau dari referrer saat membuka
+// halaman login). Setelah login berhasil, pengguna kembali ke halaman
+// itu, bukan selalu ke beranda. Hanya path internal yang diterima —
+// URL eksternal ditolak.
 function isNaraInternalPath(p) {
   var s = String(p || "").trim();
   if (!s) { return false; }
@@ -37,6 +44,92 @@ function naraGetReturnUrl() {
     if (saved && isNaraInternalPath(saved)) { return saved; }
   } catch (e) {}
   return "/";
+}
+
+function naraSellerCodeFor(email, sub) {
+  var seed = String(email || "").toLowerCase().trim() + "|" + String(sub || "");
+  var h1 = 5381, h2 = 0;
+  for (var i = 0; i < seed.length; i++) {
+    var c = seed.charCodeAt(i);
+    h1 = ((h1 << 5) + h1 + c) >>> 0;
+    h2 = ((h2 << 5) - h2 + c * 31) >>> 0;
+  }
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var out = "";
+  var n = (h1 ^ h2) >>> 0;
+  for (var j = 0; j < 6; j++) {
+    out += chars[n % chars.length];
+    n = Math.floor(n / chars.length);
+    if (n === 0) { n = (h1 + (j + 1) * 2654435761) >>> 0; }
+  }
+  return "NS-" + out;
+}
+function naraSellerCode() {
+  var u = getNaraUser();
+  return u ? naraSellerCodeFor(u.email, u.sub) : "";
+}
+function naraSellerRecordKey(email) {
+  return NARA_SELLER_KEY_PREFIX + String(email || "").toLowerCase();
+}
+function getSellerRecord(email) {
+  try {
+    var r = JSON.parse(localStorage.getItem(naraSellerRecordKey(email)) || "null");
+    if (r && r.status) { return r; }
+  } catch (e) {}
+  return null;
+}
+function saveSellerRecord(email, rec) {
+  try { localStorage.setItem(naraSellerRecordKey(email), JSON.stringify(rec)); } catch (e) {}
+}
+function getSellerStatus(email) {
+  var u = getNaraUser();
+  var rec = getSellerRecord(email);
+  if (!rec) {
+    return { kode: naraSellerCodeFor(email, u ? u.sub : ""), status: "belum_bayar", tanggalBayar: "", berlakuSampai: "" };
+  }
+  if (rec.status === "disetujui" && rec.berlakuSampai) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    if (new Date(rec.berlakuSampai + "T00:00:00") < today) {
+      rec.status = "kedaluwarsa";
+      saveSellerRecord(email, rec);
+    }
+  }
+  return rec;
+}
+function naraMarkSellerPaid(email) {
+  var u = getNaraUser();
+  var rec = getSellerRecord(email) || { kode: naraSellerCodeFor(email, u ? u.sub : ""), status: "belum_bayar", tanggalBayar: "", berlakuSampai: "" };
+  rec.status = "pending";
+  rec.tanggalBayar = new Date().toISOString().slice(0, 10);
+  saveSellerRecord(email, rec);
+  if (typeof forgeSaveSeller === "function") { try { forgeSaveSeller(email, rec); } catch (e) {} }
+  return rec;
+}
+function naraSyncSellerFromServer(email) {
+  // Sinkronisasi status dari server (jika tersedia): persetujuan yang
+  // dilakukan pemilik toko akan tercermin di sini. Tidak memblokir.
+  if (typeof forgeGetSeller !== "function") { return Promise.resolve(null); }
+  return forgeGetSeller(email).then(function (remote) {
+    if (!remote) { return null; }
+    var local = getSellerRecord(email);
+    var merged = {
+      kode: remote.kode_unik || (local && local.kode) || naraSellerCodeFor(email, (getNaraUser() || {}).sub || ""),
+      status: (local && local.status) || "belum_bayar",
+      tanggalBayar: remote.tanggal_bayar || (local && local.tanggalBayar) || "",
+      berlakuSampai: remote.berlaku_sampai || (local && local.berlakuSampai) || ""
+    };
+    // Keputusan persetujuan dari pemilik toko (disetujui/kedaluwarsa)
+    // selalu diikuti; status lain dari server tidak menimpa status
+    // yang sudah tersimpan di sini.
+    if (remote.status === "disetujui" || remote.status === "kedaluwarsa") {
+      merged.status = remote.status;
+      merged.berlakuSampai = remote.berlaku_sampai || merged.berlakuSampai;
+    } else if (!local) {
+      merged.status = remote.status || "belum_bayar";
+    }
+    saveSellerRecord(email, merged);
+    return merged;
+  }).catch(function () { return null; });
 }
 
 function getNaraUser() {
