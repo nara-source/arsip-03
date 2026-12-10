@@ -1,10 +1,43 @@
 // Nara Store — Autentikasi Google (Google Identity Services / GIS)
 // Menyimpan user login di localStorage key "nara_user":
 // { name, email, picture, provider: "google", sub, loginAt }
-// Mode pengunjung BUKAN akun: hanya flag localStorage "nara_visitor".
+// Browsing (katalog, detail, beranda) bebas tanpa login. MEMBELI
+// dan MENJUAL wajib login Google.
 // Tanpa GOOGLE_CLIENT_ID yang valid, login Google tidak diinisialisasi dan
 // halaman login menampilkan pesan jujur "belum dikonfigurasi".
 var NARA_USER_KEY = "nara_user";
+var NARA_LAST_PAGE_KEY = "nara_last_page";
+
+// ---------- Kembali ke halaman terakhir setelah login ----------
+// Setiap pengalihan ke login membawa parameter next (misal
+// login?next=detail?id=toko-fashion). Kalau tidak ada next, halaman
+// terakhir disimpan di localStorage "nara_last_page" sebelum pengalihan
+// (atau dari referrer saat membuka halaman login). Setelah login Google
+// berhasil, user kembali ke halaman itu, bukan selalu ke beranda.
+// Hanya path internal yang diterima — URL eksternal ditolak.
+function isNaraInternalPath(p) {
+  var s = String(p || "").trim();
+  if (!s) { return false; }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s)) { return false; } // skema: http:, javascript:, ...
+  if (s.indexOf("//") === 0 || s.indexOf("\\\\") === 0) { return false; }
+  if (s.indexOf("login") !== -1) { return false; } // jangan kembali ke halaman login
+  return true;
+}
+function naraSaveLastPage(path) {
+  try {
+    if (isNaraInternalPath(path)) { localStorage.setItem(NARA_LAST_PAGE_KEY, String(path)); }
+  } catch (e) {}
+}
+function naraGetReturnUrl() {
+  var next = "";
+  try { next = new URLSearchParams(window.location.search).get("next") || ""; } catch (e) {}
+  if (next && isNaraInternalPath(next)) { return next; }
+  try {
+    var saved = localStorage.getItem(NARA_LAST_PAGE_KEY) || "";
+    if (saved && isNaraInternalPath(saved)) { return saved; }
+  } catch (e) {}
+  return "/";
+}
 
 function getNaraUser() {
   try {
@@ -12,12 +45,6 @@ function getNaraUser() {
     if (u && u.provider === "demo") { try { localStorage.removeItem(NARA_USER_KEY); } catch (e2) {} return null; }
     return u && u.email ? u : null;
   } catch (e) { return null; }
-}
-function isVisitorMode() {
-  try { return localStorage.getItem("nara_visitor") === "1" && !getNaraUser(); } catch (e) { return false; }
-}
-function setVisitorMode() {
-  try { localStorage.setItem("nara_visitor", "1"); } catch (e) {}
 }
 function saveNaraUser(user) {
   localStorage.setItem(NARA_USER_KEY, JSON.stringify(user));
@@ -28,7 +55,7 @@ function naraLogout() {
   localStorage.removeItem(NARA_USER_KEY);
   document.dispatchEvent(new CustomEvent("nara-auth-changed", { detail: null }));
   renderAuth();
-  if (window.location.pathname.indexOf("jual") !== -1) { window.location.reload(); }
+  if (window.location.pathname.indexOf("jual") !== -1 || window.location.pathname.indexOf("checkout") !== -1 || window.location.pathname.indexOf("pesanan") !== -1) { window.location.reload(); }
 }
 function naraUserInitials(user) {
   if (!user || !user.name) return "NS";
@@ -58,9 +85,8 @@ function handleGoogleCredential(response) {
     sub: payload.sub || "",
     loginAt: new Date().toISOString()
   });
-  var params = new URLSearchParams(window.location.search);
-  var next = params.get("next") || "/";
-  if (next.indexOf("http") === 0 || next.indexOf("//") === 0) { next = "/"; }
+  var next = naraGetReturnUrl();
+  try { localStorage.removeItem(NARA_LAST_PAGE_KEY); } catch (e) {}
   window.location.href = next;
 }
 function googleClientIdConfigured() {
@@ -114,6 +140,17 @@ function renderAuth() {
   }
   var gate = document.getElementById("sell-login-gate");
   if (gate) { gate.style.display = user ? "none" : "block"; }
+  // Gate checkout: BELI wajib login.
+  // (Tampilan form/keranjang-kosong diatur di app.js.)
+  var coGate = document.getElementById("checkout-login-gate");
+  if (coGate) { coGate.style.display = user ? "none" : "block"; }
+  var coSubmit = document.getElementById("checkout-submit");
+  if (coSubmit) { coSubmit.disabled = !user; coSubmit.title = user ? "" : "Masuk dengan Google dulu untuk menyelesaikan pembelian."; }
+  // Gate pesanan: riwayat pesanan terikat akun yang login.
+  var orGate = document.getElementById("pesanan-login-gate");
+  if (orGate) { orGate.style.display = user ? "none" : "block"; }
+  var orContent = document.getElementById("pesanan-content");
+  if (orContent) { orContent.style.display = user ? "" : "none"; }
   var form = document.getElementById("sell-form");
   if (form) {
     if (typeof updateSellSubmitState === "function") { updateSellSubmitState(); return; }
@@ -121,19 +158,23 @@ function renderAuth() {
     if (submit) { submit.disabled = !user; submit.title = user ? "" : "Masuk dengan Google dulu untuk memasang listing."; }
   }
 }
-function initVisitorMode() {
-  document.querySelectorAll("[data-visitor]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      // Mode pengunjung: TIDAK membuat akun dan TIDAK login. Hanya
-      // menandai sesi ini sebagai pengunjung, lalu ke beranda.
-      setVisitorMode();
-      window.location.href = "/";
-    });
-  });
-}
 document.addEventListener("DOMContentLoaded", function () {
   renderAuth();
   initGoogleSignIn();
-  initVisitorMode();
+  // Kalau halaman login dibuka tanpa parameter next (misalnya dari
+  // tombol "Masuk dengan Google" di header), simpan halaman terakhir
+  // dari referrer supaya setelah login kembali ke sana.
+  if (window.location.pathname.indexOf("login") !== -1) {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      if (!params.get("next")) {
+        var ref = document.referrer || "";
+        if (ref.indexOf(window.location.origin) === 0) {
+          var refPath = ref.slice(window.location.origin.length);
+          if (refPath) { naraSaveLastPage(refPath); }
+        }
+      }
+    } catch (e) {}
+  }
   document.addEventListener("nara-auth-changed", function () { renderAuth(); });
 });

@@ -18,7 +18,7 @@ var CS_BOT_URGENT_KEYWORDS = [
 var CS_BOT_KNOWLEDGE = [
   {
     keys: ["cara membeli", "cara beli", "bagaimana membeli", "gimana beli", "beli website", "membeli"],
-    answer: "Cara membeli di Nara Store — tanpa login pun bisa: sebagai pengunjung Anda bisa langsung buka Katalog, lihat detail, klik Tambah ke Keranjang atau Beli Sekarang, lalu di Checkout isi nama dan email pembeli dan pilih metode pembayaran. Tidak perlu login Google untuk membeli. 5) File dikirim maks. 1x24 jam setelah pembayaran terkonfirmasi. Panduan lengkap ada di Pusat Bantuan, bagian Cara Membeli.",
+    answer: "Cara membeli di Nara Store: 1) Buka Katalog, lihat detail website yang Anda mau — melihat-lihat bisa tanpa login. 2) Klik Tambah ke Keranjang atau Beli Sekarang. 3) Untuk checkout, masuk dulu dengan Google. Setelah masuk, Anda kembali ke halaman terakhir dan bisa lanjut checkout. 4) Di Checkout, isi nomor WhatsApp dan kota (nama dan email mengikuti akun Google Anda), pilih metode pembayaran. 5) File dikirim maks. 1x24 jam setelah pembayaran terkonfirmasi. Panduan lengkap ada di Pusat Bantuan, bagian Cara Membeli.",
     link: { text: "Lihat Cara Membeli", href: "bantuan#cara-membeli" }
   },
   {
@@ -28,12 +28,12 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["login google", "masuk google", "cara login", "cara masuk", "sign in", "daftar", "buat akun", "login"],
-    answer: "Login Google di Nara Store: klik tombol Masuk dengan Google di header atau buka halaman Masuk, lalu pilih akun Google Anda. Nara Store tidak pernah meminta atau menyimpan kata sandi Google Anda — Google hanya membagikan nama, email, dan foto profil setelah Anda menyetujuinya. Login hanya wajib sebelum MENJUAL. Untuk membeli, Anda bisa lanjut sebagai pengunjung tanpa login.",
+    answer: "Login Google di Nara Store: klik tombol Masuk dengan Google di header atau buka halaman Masuk, lalu pilih akun Google Anda. Nara Store tidak pernah meminta atau menyimpan kata sandi Google Anda — Google hanya membagikan nama, email, dan foto profil setelah Anda menyetujuinya. Login wajib sebelum MEMBELI dan MENJUAL. Melihat-lihat katalog dan detail website tetap bisa tanpa login. Setelah masuk, Anda kembali ke halaman terakhir yang Anda lihat.",
     link: { text: "Buka Halaman Masuk", href: "login" }
   },
   {
-    keys: ["pengunjung", "mode pengunjung", "tanpa login", "lihat-lihat", "belanja tanpa login", "tanpa akun", "tidak login"],
-    answer: "Ya, Anda bisa berbelanja tanpa login. Pilih \"Lanjutkan sebagai Pengunjung\" di halaman Masuk, lalu lihat-lihat katalog, buka detail website, masukkan ke keranjang, dan checkout — cukup isi nama dan email di form checkout. Tidak ada akun demo dan tidak ada data yang dibuat. Login Google hanya wajib kalau Anda mau MENJUAL, karena data penjual disimpan di Forgebase.",
+    keys: ["lihat-lihat", "tanpa login", "tanpa akun", "tidak login"],
+    answer: "Melihat-lihat katalog dan detail website di Nara Store bisa tanpa login — semua orang bisa cek website yang dijual. Tapi untuk MEMBELI dan MENJUAL, Anda wajib masuk dengan Google.",
     link: { text: "Buka Halaman Masuk", href: "login" }
   },
   {
@@ -121,7 +121,7 @@ function findBotReply(input) {
   if (best) { return { urgent: false, text: best.answer, link: best.link }; }
   return {
     urgent: false,
-    text: "Maaf, saya belum tahu jawaban untuk pertanyaan itu. Bot CS ini hanya bisa menjawab seputar Nara Store: cara membeli, mode pengunjung tanpa login, cara menjual, login Google, harga dan biaya layanan 2%, metode pembayaran, pengiriman file, garansi, aturan penjual, refund, lacak pesanan, katalog, dan keamanan akun. Untuk pertanyaan di luar itu, silakan email CS di support@sbmedia.my.id — tim manusia akan membantu Anda."
+    text: "Maaf, saya belum tahu jawaban untuk pertanyaan itu. Bot CS ini hanya bisa menjawab seputar Nara Store: cara membeli, cara menjual, login Google, harga dan biaya layanan 2%, metode pembayaran, pengiriman file, garansi, aturan penjual, refund, lacak pesanan, katalog, dan keamanan akun. Untuk pertanyaan di luar itu, silakan email CS di support@sbmedia.my.id — tim manusia akan membantu Anda."
   };
 }
 

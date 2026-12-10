@@ -20,9 +20,8 @@
 // PENTING: Tanpa Client ID yang valid, tombol "Sign in with Google" TIDAK
 // akan berfungsi. Situs ini sengaja TIDAK pura-pura login berhasil tanpa
 // Google — halaman login akan menampilkan pesan jujur bahwa login Google
-// belum dikonfigurasi. Belanja TIDAK butuh login: pengunjung bisa
-// lihat-lihat, masuk keranjang, dan checkout sebagai tamu tanpa akun.
-// Login Google HANYA wajib untuk MENJUAL (form Jual Website).
+// belum dikonfigurasi. Melihat-lihat katalog dan detail bisa tanpa login,
+// tapi MEMBELI dan MENJUAL wajib login Google.
 //
 // ---------- Forgebase (pengganti Supabase) ----------
 // FORGE_URL: alamat API Forgebase project Nara Store.

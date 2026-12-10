@@ -248,7 +248,20 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
       document.getElementById("btn-cart").addEventListener("click", () => { addToCart(l.id); toast("Ditambahkan ke keranjang"); });
-      document.getElementById("btn-beli").addEventListener("click", () => { addToCart(l.id); location.href = "checkout"; });
+      document.getElementById("btn-beli").addEventListener("click", () => {
+        // BELI wajib login. Tanpa login, simpan halaman detail ini sebagai
+        // halaman terakhir lalu ke login — setelah login, user kembali ke
+        // detail produk yang sama, bukan ke beranda.
+        var _u = (typeof getNaraUser === "function") ? getNaraUser() : null;
+        if (!_u) {
+          addToCart(l.id);
+          var _back = "detail?id=" + l.id;
+          if (typeof naraSaveLastPage === "function") { naraSaveLastPage(_back); }
+          location.href = "login?next=" + encodeURIComponent(_back);
+          return;
+        }
+        addToCart(l.id); location.href = "checkout";
+      });
     }
   }
 
@@ -368,8 +381,17 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="summary-row"><span>Subtotal</span><span>${fmtIDR(subtotal)}</span></div>
         <div class="summary-row"><span>Biaya layanan (2%)</span><span>${fmtIDR(fee)}</span></div>
         <div class="summary-row total"><span>Total</span><span>${fmtIDR(subtotal + fee)}</span></div>
-        <a class="btn btn-primary btn-block" href="checkout" style="margin-top:16px">Lanjut ke Checkout</a>
+        <a class="btn btn-primary btn-block" href="checkout" id="btn-goto-checkout" style="margin-top:16px">Lanjut ke Checkout</a>
         <a class="btn btn-outline btn-block" href="katalog" style="margin-top:10px">Lanjut Belanja</a>`;
+      var goCheckout = document.getElementById("btn-goto-checkout");
+      if (goCheckout) {
+        goCheckout.addEventListener("click", function (ev) {
+          // BELI wajib login: simpan checkout sebagai halaman terakhir,
+          // arahkan ke login dulu, lalu lanjut checkout setelah masuk.
+          var _u2 = (typeof getNaraUser === "function") ? getNaraUser() : null;
+          if (!_u2) { ev.preventDefault(); if (typeof naraSaveLastPage === "function") { naraSaveLastPage("checkout"); } location.href = "login?next=checkout"; }
+        });
+      }
       itemsEl.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => { const it = getCart().find(x => x.id === b.dataset.inc); setQty(b.dataset.inc, (it ? it.qty : 0) + 1); renderCart(); }));
       itemsEl.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => { const it = getCart().find(x => x.id === b.dataset.dec); setQty(b.dataset.dec, (it ? it.qty : 1) - 1); renderCart(); }));
       itemsEl.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { removeFromCart(b.dataset.del); renderCart(); toast("Item dihapus dari keranjang"); }));
@@ -377,12 +399,24 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCart();
   }
 
-  // Checkout
+  // Checkout — BELI wajib login.
   const checkoutForm = document.getElementById("checkout-form");
   if (checkoutForm) {
     const cart = getCart();
     const summaryEl = document.getElementById("checkout-summary");
     const emptyEl = document.getElementById("checkout-empty");
+    var _coUser = (typeof getNaraUser === "function") ? getNaraUser() : null;
+    var coGate = document.getElementById("checkout-login-gate");
+    var coMain = document.getElementById("checkout-main");
+    if (!_coUser) {
+      if (coGate) { coGate.style.display = "block"; }
+      if (coMain) { coMain.style.display = "none"; }
+      emptyEl.style.display = "none";
+      var _coSubmit0 = document.getElementById("checkout-submit");
+      if (_coSubmit0) { _coSubmit0.disabled = true; }
+      return;
+    }
+    if (coGate) { coGate.style.display = "none"; }
     if (!cart.length) {
       checkoutForm.style.display = "none";
       summaryEl.innerHTML = "";
@@ -397,13 +431,18 @@ document.addEventListener("DOMContentLoaded", () => {
       summaryEl.innerHTML = `<h3 style="margin-bottom:10px">Ringkasan Order</h3>${rows}
         <div class="summary-row"><span>Biaya layanan (2%)</span><span>${fmtIDR(fee)}</span></div>
         <div class="summary-row total"><span>Total Bayar</span><span>${fmtIDR(subtotal + fee)}</span></div>`;
-      var _u = (typeof getNaraUser === "function") ? getNaraUser() : null;
+      // Nama dan email pembeli mengikuti akun Google yang login.
+      var _u = _coUser;
       if (_u) {
-        if (document.getElementById("co-nama") && !document.getElementById("co-nama").value) { document.getElementById("co-nama").value = _u.name || ""; }
-        if (document.getElementById("co-email") && !document.getElementById("co-email").value) { document.getElementById("co-email").value = _u.email || ""; }
+        var _coNama = document.getElementById("co-nama");
+        var _coEmail = document.getElementById("co-email");
+        if (_coNama) { _coNama.value = _u.name || ""; _coNama.readOnly = true; }
+        if (_coEmail) { _coEmail.value = _u.email || ""; _coEmail.readOnly = true; }
       }
       checkoutForm.addEventListener("submit", e => {
         e.preventDefault();
+        var _uNow = (typeof getNaraUser === "function") ? getNaraUser() : null;
+        if (!_uNow) { location.href = "login?next=checkout"; return; }
         const nama = document.getElementById("co-nama").value.trim();
         const email = document.getElementById("co-email").value.trim();
         const metode = (document.querySelector('input[name="metode"]:checked') || {}).value || "QRIS";
@@ -413,11 +452,15 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("order-metode").textContent = metode;
         document.getElementById("order-nama").textContent = nama;
         document.getElementById("order-email").textContent = email;
+        var order = { no: orderNo, tanggal: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), total: subtotal + fee, metode: metode, nama: nama, email: email, pembeli_nama: _uNow.name || nama, pembeli_email: _uNow.email || email, status: "Pesanan dibuat — menunggu pembayaran", items: cart.map(function (i) { var _l = getListingById(i.id); return _l ? { nama: _l.nama, qty: i.qty, harga: _l.harga } : null; }).filter(Boolean) };
         try {
           var _orders = JSON.parse(localStorage.getItem("nara_orders") || "[]");
-          _orders.unshift({ no: orderNo, tanggal: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), total: subtotal + fee, metode: metode, nama: nama, email: email, status: "Pesanan dibuat \u2014 menunggu pembayaran", items: cart.map(function (i) { var _l = getListingById(i.id); return _l ? { nama: _l.nama, qty: i.qty, harga: _l.harga } : null; }).filter(Boolean) });
+          _orders.unshift(order);
           localStorage.setItem("nara_orders", JSON.stringify(_orders));
         } catch (err) {}
+        // Simpan juga ke Forgebase kalau terkonfigurasi; kalau gagal,
+        // checkout tetap jalan — pesanan sudah tersimpan lokal di akun.
+        if (typeof forgeSaveOrder === "function") { try { forgeSaveOrder(order); } catch (err2) {} }
         document.getElementById("checkout-main").style.display = "none";
         document.getElementById("order-success").style.display = "block";
         saveCart([]);

@@ -162,6 +162,41 @@ function forgeSaveListing(item) {
   });
 }
 
+// ---------- Simpan pesanan ke database Forgebase (REST, tabel orders) ----------
+// Pesanan disimpan dengan email dan nama pembeli dari akun Google yang
+// login. Kalau Forgebase belum dikonfigurasi atau simpan gagal, pesanan
+// belum dikonfigurasi atau simpan gagal, pesanan tetap tersimpan lokal
+// dan checkout TIDAK diblokir — fungsi ini mengembalikan { saved: false }
+// tanpa melempar error.
+function forgeSaveOrder(order) {
+  if (!forgeConfigured()) { return Promise.resolve({ saved: false, reason: "forge-not-configured" }); }
+  var row = {
+    no: order.no,
+    pembeli_nama: order.pembeli_nama || order.nama || "",
+    pembeli_email: order.pembeli_email || order.email || "",
+    items: order.items || [],
+    total: order.total,
+    metode: order.metode || "",
+    status: order.status || "",
+    tanggal: order.tanggal || ""
+  };
+  return fetch(forgeBaseUrl() + "/rest/v1/orders", {
+    method: "POST",
+    headers: {
+      "apikey": forgeAnonKey(),
+      "Authorization": "Bearer " + forgeAnonKey(),
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    },
+    body: JSON.stringify(row)
+  }).then(function (res) {
+    if (!res.ok) { throw new Error("Simpan ke Forgebase gagal (HTTP " + res.status + ")."); }
+    return res.json().then(function (data) { return { saved: true, data: data }; });
+  }).catch(function (err) {
+    return { saved: false, reason: "forge-error", error: String(err && err.message ? err.message : err) };
+  });
+}
+
 // ---------- UI upload di form jual ----------
 function naraUploadStatusEl() { return document.getElementById("sell-upload-status"); }
 function naraUploadTotalEl() { return document.getElementById("sell-upload-total"); }
