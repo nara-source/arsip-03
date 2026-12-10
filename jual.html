@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jual Website — Nara Store</title>
+<meta name="description" content="Jual website buatanmu di Nara Store. Isi formulir, pasang listing, dan dapatkan pembeli dari seluruh Indonesia.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a class="logo" href="index.html"><span class="logo-mark">N</span><span>Nara<em>Store</em></span></a>
+    <nav class="nav-links">
+      <a href="index.html">Beranda</a>
+      <a href="katalog.html">Katalog</a>
+      <a href="jual.html" class="active">Jual Website</a>
+      <a href="keranjang.html">Keranjang</a>
+      <a href="pesanan.html">Pesanan</a>
+      <a href="bantuan.html">Bantuan</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="cart-btn" href="keranjang.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg> Keranjang <span class="cart-count" style="display:none">0</span></a>
+      <div id="auth-area" class="auth-area"></div>
+      <a class="btn btn-primary btn-sm btn-jual" href="jual.html">Jual Website</a>
+    </div>
+  </div>
+</header>
+
+<main class="container" style="max-width:820px;padding-bottom:56px">
+  <div class="page-head">
+    <h1>Jual Website Anda</h1>
+    <p>Pasang listing website buatanmu dan jangkau ribuan pembeli. Listing tersimpan dan langsung tampil di katalog.</p>
+  </div>
+<div class="alert" id="sell-login-gate" style="display:none;background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe">Anda harus <b>masuk dengan Google</b> dulu untuk memasang listing. <a href="login.html?next=jual.html" style="text-decoration:underline;font-weight:800">Masuk dengan Google</a></div>
+  <div class="panel">
+    <div class="alert" id="sell-alert" role="status"></div>
+    <form id="sell-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="sell-nama">Nama Website *</label>
+          <input type="text" id="sell-nama" placeholder="Contoh: Toko Online Kopi — Aroma Pagi" required>
+        </div>
+        <div class="field">
+          <label for="sell-kategori">Kategori *</label>
+          <select id="sell-kategori" required></select>
+        </div>
+        <div class="field">
+          <label for="sell-harga">Harga Jual (Rp) *</label>
+          <input type="number" id="sell-harga" min="50000" step="1000" placeholder="Contoh: 1500000" required>
+          <small>Harga minimal Rp 50.000. Biaya layanan Nara Store adalah 2% dari total belanja pembeli (sama seperti di Keranjang dan Checkout).</small>
+        </div>
+        <div class="field">
+          <label for="sell-teknologi">Teknologi</label>
+          <input type="text" id="sell-teknologi" placeholder="Contoh: Next.js, Tailwind CSS, Supabase">
+          <small>Pisahkan dengan koma.</small>
+        </div>
+        <div class="field full">
+          <label for="sell-deskripsi">Deskripsi Website *</label>
+          <textarea id="sell-deskripsi" rows="4" placeholder="Jelaskan fitur utama, target pengguna, dan keunggulan website ini..." required></textarea>
+        </div>
+        <div class="field">
+          <label for="sell-demo">Link Demo</label>
+          <input type="url" id="sell-demo" placeholder="https://demo-website-anda.com">
+        </div>
+        <div class="field">
+          <label for="sell-file">File / Screenshot</label>
+          <input type="file" id="sell-file" accept="image/*,.zip,.rar">
+          <small>Unggah screenshot atau arsip source code (info file dicatat bersama listing).</small>
+        </div>
+      </div>
+<div class="panel" style="background:#f8f7ff;margin-bottom:16px">
+        <h3 style="margin-bottom:8px">Ringkasan Aturan Penjual</h3>
+        <ul class="check-list">
+          <li>Deskripsi harus jujur dan sesuai kenyataan.</li>
+          <li>Source code dan aset harus asli milik Anda, bukan bajakan dan tidak melanggar hak cipta.</li>
+          <li>Dilarang menjual website phishing, malware, judi, dan konten ilegal.</li>
+          <li>File dikirim maks. 1x24 jam setelah pembayaran terkonfirmasi; garansi revisi minor 7 hari.</li>
+          <li>Biaya layanan 2% dari total belanja pembeli.</li>
+        </ul>
+        <p style="margin-top:8px"><a href="aturan-penjual.html" style="color:var(--indigo);font-weight:700">Baca Aturan Penjual selengkapnya &rarr;</a></p>
+      </div>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-bottom:16px"><input type="checkbox" id="sell-setuju" style="margin-top:4px;accent-color:var(--indigo)"> <span>Saya menyetujui <a href="aturan-penjual.html" style="color:var(--indigo)">Aturan Penjual Nara Store</a> dan menyatakan website ini karya asli saya.</span></label>
+      <button type="submit" id="sell-submit" class="btn btn-primary btn-block">Pasang Listing Sekarang</button>
+      <p style="color:var(--muted);font-size:.88rem;margin-top:12px;text-align:center">Butuh bantuan memasang listing? Email CS <a href="mailto:support@sbmedia.my.id" style="color:var(--indigo);font-weight:700">support@sbmedia.my.id</a>.</p>
+    </form>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="index.html" style="color:#fff"><span class="logo-mark">N</span><span>Nara<em>Store</em></span></a>
+        <p style="margin-top:12px;color:#9ca3af">Marketplace jual beli website siap pakai. Aman, cepat, dan terpercaya untuk bisnis Anda.</p>
+      </div>
+      <div><h4>Marketplace</h4><a href="katalog.html">Katalog Website</a><a href="jual.html">Jual Website</a><a href="keranjang.html">Keranjang</a><a href="checkout.html">Checkout</a><a href="pesanan.html">Pesanan Saya</a></div>
+      <div><h4>Bantuan</h4><a href="bantuan.html">Pusat Bantuan</a><a href="bantuan.html#cara-membeli">Cara Membeli</a><a href="bantuan.html#cara-menjual">Cara Menjual</a><a href="aturan-penjual.html">Aturan Penjual</a><a href="tentang.html">Tentang Kami</a></div>
+      <div><h4>Legal</h4><a href="syarat-ketentuan.html">Syarat &amp; Ketentuan</a><a href="kebijakan-privasi.html">Kebijakan Privasi</a><a href="kebijakan-refund.html">Kebijakan Refund</a><a href="login.html">Masuk dengan Google</a></div>
+      <div><h4>Kontak</h4><a href="mailto:support@sbmedia.my.id">support@sbmedia.my.id</a><a href="https://narastore.sbmedia.my.id">narastore.sbmedia.my.id</a><p style="color:#9ca3af;font-size:.88rem;margin-top:8px">Layanan pelanggan: Senin–Sabtu, 09.00–18.00 WIB. Email CS dibalas maks. 1x24 jam.</p></div>
+    </div>
+    <div class="foot-bottom">&copy; 2026 Nara Store. Seluruh hak cipta dilindungi.</div>
+  </div>
+</footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/cs-bot.js"></script>
+</body>
+</html>
