@@ -200,7 +200,9 @@ function forgeSaveOrder(order) {
     items: order.items || [],
     total: order.total,
     status: order.status || "",
-    tanggal: order.tanggal || ""
+    tanggal: order.tanggal || "",
+    wa: order.wa || "",
+    kota: order.kota || ""
   };
   return fetch(forgeBaseUrl() + "/rest/v1/orders", {
     method: "POST",
