@@ -32,8 +32,46 @@ function forgeBucketName() {
 function forgeAnonKey() {
   return String(typeof FORGE_ANON_KEY !== "undefined" ? FORGE_ANON_KEY : "").trim();
 }
+// ---------- API Forgebase (pola yang benar, terverifikasi) ----------
+// Base REST: <FORGE_URL>/api/v1/nara-store
+// Auth: dua header sekaligus dengan anon key yang sama — apikey dan
+// Authorization Bearer. Operasi per baris HARUS pakai filter query
+// (?id=eq.<uuid>), BUKAN path /<id> (itu selalu 404).
+// Respons dibungkus {"data": [...], "count": N} — bukan array langsung.
+function forgeApiBase() {
+  return forgeBaseUrl() + "/api/v1/nara-store";
+}
+function forgeTablesUrl(table) {
+  return forgeApiBase() + "/tables/" + table;
+}
+function forgeApiHeaders(json) {
+  var h = {
+    "apikey": forgeAnonKey(),
+    "Authorization": "Bearer " + forgeAnonKey()
+  };
+  if (json) { h["Content-Type"] = "application/json"; }
+  return h;
+}
+// Ambil array baris dari respons API: {"data":[...]} atau array
+// langsung, atau satu objek. Selain itu kembalikan array kosong.
+function forgeExtractRows(data) {
+  if (Array.isArray(data)) { return data; }
+  if (data && Array.isArray(data.data)) { return data.data; }
+  if (data && data.data && typeof data.data === "object") { return [data.data]; }
+  if (data && typeof data === "object") { return [data]; }
+  return [];
+}
+function forgeExtractRow(data) {
+  var rows = forgeExtractRows(data);
+  return rows.length ? rows[0] : null;
+}
+function forgeSortByCreatedDesc(rows) {
+  return rows.slice().sort(function (a, b) {
+    return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+  });
+}
 function forgePublicUrl(path) {
-  return forgeBaseUrl() + "/storage/v1/object/public/" + forgeBucketName() + "/" + path;
+  return forgeBaseUrl() + "/s3/v1/nara-store/" + forgeBucketName() + "/" + path;
 }
 function naraUploadFileLabel(file) {
   return file.name + " (" + naraUploadFormatSize(file.size) + ")";
@@ -55,16 +93,19 @@ function naraUploadSafeName(name) {
 }
 
 // ---------- Upload satu file (XHR, progress nyata) ----------
+// Upload S3: PUT ke /s3/v1/nara-store/<bucket>/<nama-file> dengan
+// header apikey. CATATAN: cara ini belum terverifikasi berhasil dari
+// browser — kalau gagal, file ditandai "failed" di form dan penjual
+// bisa mengulang upload file itu; listing TIDAK disimpan diam-diam
+// tanpa gambar (lihat penjaga di submit form jual, app.js).
 function forgeUploadImage(file, onProgress) {
   return new Promise(function (resolve, reject) {
     var path = "listings/" + Date.now() + "-" + Math.floor(Math.random() * 1000000) + "-" + naraUploadSafeName(file.name);
     var xhr = new XMLHttpRequest();
     NARA_UPLOAD_STATE.xhr = xhr;
-    xhr.open("POST", forgeBaseUrl() + "/storage/v1/object/" + forgeBucketName() + "/" + path, true);
+    xhr.open("PUT", forgeBaseUrl() + "/s3/v1/nara-store/" + forgeBucketName() + "/" + path, true);
     xhr.setRequestHeader("apikey", forgeAnonKey());
-    xhr.setRequestHeader("Authorization", "Bearer " + forgeAnonKey());
     xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
-    xhr.setRequestHeader("x-upsert", "true");
     xhr.upload.onprogress = function (e) {
       if (e.lengthComputable) { onProgress(Math.round((e.loaded / e.total) * 100), e.loaded, e.total); }
     };
@@ -115,6 +156,10 @@ function naraReadFileLocal(file, onProgress) {
 }
 
 // ---------- Simpan listing (tabel listings) ----------
+// POST /api/v1/nara-store/tables/listings → 201, mengembalikan baris
+// baru. Field yang dikirim hanya yang ada kolomnya di tabel (tanpa
+// hargaCoret/badge). data dikembalikan sebagai array supaya pemanggil
+// (app.js) bisa membaca data[0].id seperti sebelumnya.
 function forgeSaveListing(item) {
   if (!forgeConfigured()) { return Promise.resolve({ saved: false, reason: "forge-not-configured" }); }
   var row = {
@@ -129,21 +174,49 @@ function forgeSaveListing(item) {
     penjual: item.penjual || "",
     penjual_email: item.penjualEmail || ""
   };
-  return fetch(forgeBaseUrl() + "/rest/v1/listings", {
+  return fetch(forgeTablesUrl("listings"), {
     method: "POST",
-    headers: {
-      "apikey": forgeAnonKey(),
-      "Authorization": "Bearer " + forgeAnonKey(),
-      "Content-Type": "application/json",
-      "Prefer": "return=representation"
-    },
+    headers: forgeApiHeaders(true),
     body: JSON.stringify(row)
   }).then(function (res) {
     if (!res.ok) { throw new Error("Gagal menyimpan."); }
-    return res.json().then(function (data) { return { saved: true, data: data }; });
+    return res.json().then(function (data) { return { saved: true, data: forgeExtractRows(data) }; });
   }).catch(function (err) {
     return { saved: false, reason: "forge-error", error: String(err && err.message ? err.message : err) };
   });
+}
+
+// ---------- Baca listing (tabel listings) ----------
+// Dipakai katalog publik, beranda, detail, dan Jualan Saya supaya
+// listing yang dimasukkan lewat form Jual tampil di perangkat mana
+// pun, bukan hanya di perangkat tempat listing dibuat. Gagal dibaca =
+// kembalikan array kosong, pemanggil memakai listing lokal saja.
+// Respons {"data":[...],"count":N} diurutkan terbaru dulu di kode.
+function forgeGetListings(limit) {
+  if (!forgeConfigured()) { return Promise.resolve([]); }
+  var n = limit || 100;
+  return fetch(forgeTablesUrl("listings"), {
+    headers: forgeApiHeaders(false)
+  }).then(function (res) {
+    if (!res.ok) { throw new Error("Gagal memuat."); }
+    return res.json();
+  }).then(function (data) {
+    return forgeSortByCreatedDesc(forgeExtractRows(data)).slice(0, n);
+  }).catch(function () { return []; });
+}
+
+// ---------- Hapus listing (tabel listings) ----------
+// Dipakai Jualan Saya saat penjual menghapus listingnya. Hapus lewat
+// filter ?id=eq.<uuid> — path /<id> selalu 404 di API ini.
+// Mengembalikan true kalau server menerima penghapusan.
+function forgeDeleteListing(id) {
+  if (!forgeConfigured()) { return Promise.resolve(false); }
+  return fetch(forgeTablesUrl("listings") + "?id=eq." + encodeURIComponent(String(id || "")), {
+    method: "DELETE",
+    headers: forgeApiHeaders(false)
+  }).then(function (res) {
+    return res.ok;
+  }).catch(function () { return false; });
 }
 
 // ---------- Baca pesanan (tabel orders) ----------
@@ -154,32 +227,28 @@ function forgeSaveListing(item) {
 function forgeGetOrders(limit) {
   if (!forgeConfigured()) { return Promise.resolve(null); }
   var n = limit || 100;
-  return fetch(forgeBaseUrl() + "/rest/v1/orders?select=id,no,pembeli_nama,pembeli_email,items,total,status,tanggal,created_at&order=created_at.desc&limit=" + n, {
-    headers: {
-      "apikey": forgeAnonKey(),
-      "Authorization": "Bearer " + forgeAnonKey()
-    }
+  return fetch(forgeTablesUrl("orders"), {
+    headers: forgeApiHeaders(false)
   }).then(function (res) {
     if (!res.ok) { throw new Error("Gagal memuat."); }
     return res.json();
   }).then(function (data) {
-    return Array.isArray(data) ? data : null;
+    return forgeSortByCreatedDesc(forgeExtractRows(data)).slice(0, n);
   }).catch(function () { return null; });
 }
 
 // ---------- Ubah status pesanan (tabel orders) ----------
-// Mencocokkan berdasarkan nomor pesanan (kolom no unik per pesanan).
+// PATCH /tables/orders?id=eq.<uuid> (atau ?no=eq.<nomor> kalau yang
+// diberikan nomor pesanan, misal pesanan yang belum punya id server).
 // Mengembalikan true kalau server menerima perubahan.
-function forgeUpdateOrderStatus(no, status) {
+function forgeUpdateOrderStatus(idOrNo, status) {
   if (!forgeConfigured()) { return Promise.resolve(false); }
-  return fetch(forgeBaseUrl() + "/rest/v1/orders?no=eq." + encodeURIComponent(String(no || "")), {
+  var key = String(idOrNo || "");
+  var isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key);
+  var filter = isUuid ? "id=eq." : "no=eq.";
+  return fetch(forgeTablesUrl("orders") + "?" + filter + encodeURIComponent(key), {
     method: "PATCH",
-    headers: {
-      "apikey": forgeAnonKey(),
-      "Authorization": "Bearer " + forgeAnonKey(),
-      "Content-Type": "application/json",
-      "Prefer": "return=representation"
-    },
+    headers: forgeApiHeaders(true),
     body: JSON.stringify({ status: status })
   }).then(function (res) {
     return res.ok;
@@ -204,18 +273,13 @@ function forgeSaveOrder(order) {
     wa: order.wa || "",
     kota: order.kota || ""
   };
-  return fetch(forgeBaseUrl() + "/rest/v1/orders", {
+  return fetch(forgeTablesUrl("orders"), {
     method: "POST",
-    headers: {
-      "apikey": forgeAnonKey(),
-      "Authorization": "Bearer " + forgeAnonKey(),
-      "Content-Type": "application/json",
-      "Prefer": "return=representation"
-    },
+    headers: forgeApiHeaders(true),
     body: JSON.stringify(row)
   }).then(function (res) {
     if (!res.ok) { throw new Error("Gagal menyimpan."); }
-    return res.json().then(function (data) { return { saved: true, data: data }; });
+    return res.json().then(function (data) { return { saved: true, data: forgeExtractRows(data) }; });
   }).catch(function (err) {
     return { saved: false, reason: "forge-error", error: String(err && err.message ? err.message : err) };
   });
@@ -227,6 +291,9 @@ function forgeSaveOrder(order) {
 // (1 tahun dari tanggal pendaftaran aktif) lewat baris yang sama.
 // Perubahan itu dibaca kembali lewat forgeGetSeller saat halaman Jual
 // dibuka. Tidak memblokir kalau penyimpanan gagal.
+// Upsert berdasarkan email: cari dulu barisnya (semua baris diambil
+// lalu dicocokkan di kode, supaya tidak bergantung pada dukungan
+// filter query); kalau ada, PATCH ?id=eq.<uuid>, kalau belum ada, POST.
 function forgeSaveSeller(email, rec) {
   if (!forgeConfigured()) { return Promise.resolve({ saved: false, reason: "forge-not-configured" }); }
   var row = {
@@ -240,22 +307,30 @@ function forgeSaveSeller(email, rec) {
   // kolomnya dibiarkan apa adanya di server.
   var withNama = !!(rec.namaToko && String(rec.namaToko).trim());
   if (withNama) { row.nama_toko = String(rec.namaToko).trim(); }
-  function post(payload) {
-    return fetch(forgeBaseUrl() + "/rest/v1/sellers", {
+  function write(payload, existingId) {
+    if (existingId) {
+      return fetch(forgeTablesUrl("sellers") + "?id=eq." + encodeURIComponent(String(existingId)), {
+        method: "PATCH",
+        headers: forgeApiHeaders(true),
+        body: JSON.stringify(payload)
+      });
+    }
+    return fetch(forgeTablesUrl("sellers"), {
       method: "POST",
-      headers: {
-        "apikey": forgeAnonKey(),
-        "Authorization": "Bearer " + forgeAnonKey(),
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates,return=representation"
-      },
+      headers: forgeApiHeaders(true),
       body: JSON.stringify(payload)
     });
   }
-  return post(row).then(function (res) {
-    if (res.ok) {
-      return res.json().then(function (data) { return { saved: true, data: data }; });
-    }
+  function attempt(payload) {
+    return forgeGetSeller(row.email).then(function (existing) {
+      var existingId = existing && existing.id ? existing.id : null;
+      return write(payload, existingId);
+    }).then(function (res) {
+      if (!res.ok) { throw new Error("Gagal menyimpan."); }
+      return res.json().then(function (data) { return { saved: true, data: forgeExtractRows(data) }; });
+    });
+  }
+  return attempt(row).catch(function (err) {
     // Kalau gagal dan tadi menyertakan nama_toko (misal kolomnya belum
     // ada di database), coba sekali lagi tanpa nama_toko supaya
     // penyimpanan status pendaftaran tidak ikut gagal.
@@ -267,38 +342,26 @@ function forgeSaveSeller(email, rec) {
         tanggal_bayar: row.tanggal_bayar,
         berlaku_sampai: row.berlaku_sampai
       };
-      return post(retryRow).then(function (res2) {
-        if (!res2.ok) { throw new Error("Gagal menyimpan."); }
-        return res2.json().then(function (data) { return { saved: true, data: data }; });
+      return attempt(retryRow).catch(function (err2) {
+        return { saved: false, reason: "forge-error", error: String(err2 && err2.message ? err2.message : err2) };
       });
     }
-    throw new Error("Gagal menyimpan.");
-  }).catch(function (err) {
     return { saved: false, reason: "forge-error", error: String(err && err.message ? err.message : err) };
   });
 }
 function forgeGetSeller(email) {
   if (!forgeConfigured()) { return Promise.resolve(null); }
-  var q = encodeURIComponent(String(email || "").toLowerCase());
-  function get(select) {
-    return fetch(forgeBaseUrl() + "/rest/v1/sellers?email=eq." + q + "&select=" + select + "&order=created_at.desc&limit=1", {
-      headers: {
-        "apikey": forgeAnonKey(),
-        "Authorization": "Bearer " + forgeAnonKey()
-      }
-    });
-  }
-  function parse(res) {
+  var me = String(email || "").toLowerCase();
+  return fetch(forgeTablesUrl("sellers"), {
+    headers: forgeApiHeaders(false)
+  }).then(function (res) {
     if (!res.ok) { throw new Error("Gagal memuat."); }
     return res.json();
-  }
-  // Coba dulu dengan nama_toko; kalau kolomnya belum ada di database,
-  // server menolak — coba lagi tanpa kolom itu supaya status penjual
-  // tetap bisa dibaca.
-  return get("email,kode_unik,status,tanggal_bayar,berlaku_sampai,nama_toko").then(parse).catch(function () {
-    return get("email,kode_unik,status,tanggal_bayar,berlaku_sampai").then(parse);
   }).then(function (data) {
-    if (Array.isArray(data) && data.length) { return data[0]; }
+    var rows = forgeExtractRows(data);
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i].email || "").toLowerCase() === me) { return rows[i]; }
+    }
     return null;
   }).catch(function () { return null; });
 }
@@ -512,5 +575,5 @@ if (typeof document !== "undefined") {
   });
 }
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { forgeConfigured: forgeConfigured, naraUploadIsImage: naraUploadIsImage, NARA_UPLOAD_MAX_FILES: NARA_UPLOAD_MAX_FILES, NARA_UPLOAD_MAX_BYTES: NARA_UPLOAD_MAX_BYTES };
+  module.exports = { forgeConfigured: forgeConfigured, forgeGetListings: forgeGetListings, forgeSaveListing: forgeSaveListing, forgeDeleteListing: forgeDeleteListing, forgeGetSeller: forgeGetSeller, forgeSaveSeller: forgeSaveSeller, forgeGetOrders: forgeGetOrders, forgeSaveOrder: forgeSaveOrder, forgeUpdateOrderStatus: forgeUpdateOrderStatus, naraUploadIsImage: naraUploadIsImage, NARA_UPLOAD_MAX_FILES: NARA_UPLOAD_MAX_FILES, NARA_UPLOAD_MAX_BYTES: NARA_UPLOAD_MAX_BYTES };
 }

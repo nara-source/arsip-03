@@ -84,10 +84,10 @@ function cardHTML(l) {
     </div>
   </article>`;
 }
-function renderCards(list, el) {
+function renderCards(list, el, emptyHTML) {
   el.innerHTML = list.length
     ? list.map(cardHTML).join("")
-    : `<div class="empty"><b>Tidak ada website yang cocok</b>Coba ubah kata kunci atau filter pencarian Anda.</div>`;
+    : (emptyHTML || `<div class="empty"><b>Tidak ada website yang cocok</b>Coba ubah kata kunci atau filter pencarian Anda.</div>`);
   el.querySelectorAll("[data-add]").forEach(btn => {
     btn.addEventListener("click", () => { addToCart(btn.dataset.add); toast("Ditambahkan ke keranjang"); });
   });
@@ -155,6 +155,9 @@ function initNavDrawer() {
 document.addEventListener("DOMContentLoaded", () => {
   initNavDrawer();
   updateCartCount();
+  // Listing dibaca dari server; halaman digambar dulu dari data lokal,
+  // lalu digambar ulang saat data server tiba (atau setelah batas waktu).
+  var naraListingsReady = (typeof naraLoadRemoteListings === "function") ? naraLoadRemoteListings() : Promise.resolve([]);
 
 // ---------- Pendaftaran penjual (Rp15.000/tahun) ----------
 function fmtTanggalID(iso) {
@@ -224,10 +227,15 @@ function renderSellerPanel() {
   const featured = document.getElementById("featured-grid");
   function renderFeatured() {
     if (!featured) { return; }
-    const unggulan = getAllListings().filter(l => l.badge === "Terlaris").concat(getAllListings().filter(l => l.badge !== "Terlaris")).slice(0, 8);
+    const semua = getAllListings();
+    if (!semua.length) {
+      featured.innerHTML = `<div class="empty"><b>Belum ada website yang dipasang</b>Website yang dipasang penjual akan tampil di sini.</div>`;
+      return;
+    }
+    const unggulan = semua.filter(l => l.badge === "Terlaris").concat(semua.filter(l => l.badge !== "Terlaris")).slice(0, 8);
     renderCards(unggulan, featured);
   }
-  if (featured) { renderFeatured(); }
+  if (featured) { renderFeatured(); naraListingsReady.then(function () { renderFeatured(); }); }
   window.naraRerenderFeatured = renderFeatured;
   const heroSearch = document.getElementById("hero-search");
   if (heroSearch) {
@@ -262,20 +270,34 @@ function renderSellerPanel() {
       if (sortSel.value === "termurah") list.sort((a, b) => a.harga - b.harga);
       if (sortSel.value === "termahal") list.sort((a, b) => b.harga - a.harga);
       countEl.textContent = list.length + " website ditemukan";
-      renderCards(list, katalogGrid);
+      if (!getAllListings().length) {
+        renderCards(list, katalogGrid, `<div class="empty"><b>Belum ada website yang dipasang</b>Website yang dipasang penjual akan tampil di sini.</div>`);
+      } else {
+        renderCards(list, katalogGrid);
+      }
     }
     [qInput, catSel, priceSel, sortSel].forEach(el => el.addEventListener("input", apply));
     window.naraRerenderCatalog = apply;
     apply();
+    naraListingsReady.then(function () { apply(); });
   }
 
   // Detail
   const detailWrap = document.getElementById("detail-wrap");
-  if (detailWrap) {
+  function renderDetailPage() {
+    if (!detailWrap) { return; }
     const l = getListingById(getParam("id"));
     if (!l) {
-      detailWrap.innerHTML = `<div class="empty"><b>Website tidak ditemukan</b><a class="btn btn-primary" href="katalog" style="margin-top:16px">Kembali ke Katalog</a></div>`;
-    } else {
+      // Server belum sempat dibaca: tampilkan status memuat dulu,
+      // bukan "tidak ditemukan" — halaman digambar ulang saat data tiba.
+      if (typeof naraRemoteListingsLoaded === "function" && !naraRemoteListingsLoaded()) {
+        detailWrap.innerHTML = `<div class="empty"><b>Memuat website…</b></div>`;
+      } else {
+        detailWrap.innerHTML = `<div class="empty"><b>Website tidak ditemukan</b><a class="btn btn-primary" href="katalog" style="margin-top:16px">Kembali ke Katalog</a></div>`;
+      }
+      return;
+    }
+    {
       document.title = l.nama + " — Nara Store";
       detailWrap.innerHTML = `
       <div>
@@ -338,6 +360,7 @@ function renderSellerPanel() {
       }
     }
   }
+  if (detailWrap) { renderDetailPage(); window.naraRerenderDetail = renderDetailPage; naraListingsReady.then(function () { renderDetailPage(); }); }
 
   // Jual website
   const sellForm = document.getElementById("sell-form");
@@ -361,6 +384,24 @@ function renderSellerPanel() {
         const aU = document.getElementById("sell-alert");
         aU.className = "alert err"; aU.textContent = "Menunggu upload selesai… Gambar masih diunggah, tombol Pasang Listing nonaktif sampai semua gambar 100%.";
         return;
+      }
+      // Gambar yang gagal diunggah TIDAK BOLEH diam-diam dilewati:
+      // listing tidak boleh tersimpan tanpa gambar yang dipilih.
+      // Penjual harus menghapus gambar itu atau mengulang uploadnya.
+      if (typeof NARA_SELL_IMAGES !== "undefined") {
+        var _failedImgs = NARA_SELL_IMAGES.filter(function (im) { return im.status === "failed"; });
+        if (_failedImgs.length) {
+          const aF = document.getElementById("sell-alert");
+          aF.className = "alert err";
+          aF.textContent = "Ada " + _failedImgs.length + " gambar yang gagal diunggah (" + _failedImgs.map(function (im) { return im.name; }).join(", ") + "). Hapus gambar itu atau pilih ulang filenya, lalu kirim lagi.";
+          return;
+        }
+        var _pendingImgs = NARA_SELL_IMAGES.filter(function (im) { return im.status === "pending"; });
+        if (_pendingImgs.length) {
+          const aP2 = document.getElementById("sell-alert");
+          aP2.className = "alert err"; aP2.textContent = "Masih ada gambar yang belum selesai diunggah. Tunggu sampai semua gambar 100% lalu kirim lagi.";
+          return;
+        }
       }
       var _user = (typeof getNaraUser === "function") ? getNaraUser() : null;
       if (!_user) {
@@ -413,8 +454,15 @@ function renderSellerPanel() {
         penjualEmail: _user ? _user.email : "",
         status: "aktif"
       };
+      // Simpan ke server dulu; pakai id server supaya salinan di akun
+      // ini dan di server punya id yang sama (tidak jadi duplikat).
       if (typeof forgeSaveListing === "function") {
-        try { await forgeSaveListing(item); } catch (err) {}
+        try {
+          var _saveRes = await forgeSaveListing(item);
+          if (_saveRes && _saveRes.saved && _saveRes.data && _saveRes.data[0] && _saveRes.data[0].id) {
+            item.id = String(_saveRes.data[0].id);
+          }
+        } catch (err) {}
       }
       let tambahan = [];
       try { tambahan = JSON.parse(localStorage.getItem("nara_custom_listings") || "[]"); } catch (err) {}
@@ -432,11 +480,13 @@ function renderSellerPanel() {
   // Keranjang
   const cartWrap = document.getElementById("cart-wrap");
   if (cartWrap) {
-    function renderCart() {
+    function renderCart(skipValidate) {
       // Bersihkan keranjang dari listing yang sudah dihapus penjual
       // atau sudah terjual, supaya pembeli tidak checkout barang mati.
+      // Validasi DITUNDA sampai listing server dibaca — kalau tidak,
+      // listing server yang sah ikut terhapus dari keranjang.
       var removedNote = "";
-      if (typeof naraValidateCart === "function") {
+      if (!skipValidate && typeof naraValidateCart === "function") {
         var removed = naraValidateCart();
         if (removed.length) { removedNote = '<div class="alert" style="background:#fffbeb;border:1.5px solid #fde68a;color:#92400e;margin-bottom:12px">' + removed.length + ' item dihapus dari keranjang karena sudah tidak tersedia.</div>'; }
       }
@@ -482,12 +532,16 @@ function renderSellerPanel() {
       }
       itemsEl.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { removeFromCart(b.dataset.del); renderCart(); toast("Item dihapus dari keranjang"); }));
     }
-    renderCart();
+    renderCart(true);
+    naraListingsReady.then(function () { renderCart(); });
   }
 
   // Checkout — BELI wajib login.
   const checkoutForm = document.getElementById("checkout-form");
-  if (checkoutForm) {
+  // Inisialisasi DITUNDA sampai listing server dibaca supaya validasi
+  // keranjang tidak menghapus listing server yang sah.
+  function initCheckout() {
+    if (!checkoutForm) { return; }
     // Bersihkan dulu keranjang dari listing yang sudah dihapus/terjual.
     if (typeof naraValidateCart === "function") { naraValidateCart(); }
     const cart = getCart();
@@ -597,13 +651,14 @@ function renderSellerPanel() {
       });
     }
   }
+  if (checkoutForm) { naraListingsReady.then(function () { initCheckout(); }); }
 });
 
 // ---------- Nama toko penjual lain ----------
 // Nama toko penjual lain diambil dari server lalu kartu/detail
 // digambar ulang supaya pembeli melihat nama toko yang benar, bukan
 // nama akun Google lama yang tersimpan di listing.
-document.addEventListener("DOMContentLoaded", function () {
+function naraResolveListingSellerNames() {
   if (typeof naraResolveSellerNames !== "function" || typeof getAllListings !== "function") { return; }
   var emails = [];
   try {
@@ -626,4 +681,6 @@ document.addEventListener("DOMContentLoaded", function () {
       } catch (e) {}
     }
   });
-});
+}
+document.addEventListener("DOMContentLoaded", naraResolveListingSellerNames);
+document.addEventListener("nara-listings-loaded", naraResolveListingSellerNames);

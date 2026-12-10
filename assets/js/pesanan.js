@@ -70,11 +70,14 @@ function naraMergeOrders(localList, remoteList) {
     };
     if (byNo[no]) {
       var old = byNo[no];
-      merged.wa = old.wa || "";
-      merged.kota = old.kota || "";
+      merged.wa = r.wa || old.wa || "";
+      merged.kota = r.kota || old.kota || "";
       if (!merged.nama) { merged.nama = old.nama || ""; }
       if (!merged.email) { merged.email = old.email || ""; }
       if (old.forge_id && !merged.forge_id) { merged.forge_id = old.forge_id; }
+    } else {
+      merged.wa = r.wa || "";
+      merged.kota = r.kota || "";
     }
     byNo[no] = merged;
   });
@@ -221,7 +224,9 @@ function naraUpdateOrderStatus(no, newStatus, actorEmail) {
   });
   var p = Promise.resolve(true);
   if (typeof forgeUpdateOrderStatus === "function") {
-    p = forgeUpdateOrderStatus(order.no, status);
+    // Pakai id server kalau ada (PATCH ?id=eq.), kalau belum ada
+    // pakai nomor pesanan (?no=eq.) supaya barisnya tetap ketemu.
+    p = forgeUpdateOrderStatus(order.forge_id || order.no, status);
   }
   return p.then(function () { return { ok: true, order: order, changed: true }; });
 }
