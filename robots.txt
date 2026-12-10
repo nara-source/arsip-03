@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://narastore.sbmedia.my.id/sitemap.xml
