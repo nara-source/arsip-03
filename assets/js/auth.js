@@ -95,11 +95,107 @@ function getSellerStatus(email) {
   }
   return rec;
 }
+
+// ---------- Nama Toko ----------
+// Nama toko ditentukan penjual sendiri di halaman Akun Saya — BUKAN
+// nama akun Google. Nama akun Google hanya dipakai untuk login.
+// Disimpan per akun (per email) di akun ini dan disinkronkan ke server
+// (tabel sellers, kolom nama_toko) supaya terbaca di perangkat lain.
+// Kalau penjual belum mengisi nama toko, tampilannya memakai nama akun
+// Google seperti sebelumnya.
+var NARA_NAMA_TOKO_KEY_PREFIX = "nara_nama_toko_";
+var NARA_NAMA_TOKO_MAX = 50;
+var NARA_NAMA_TOKO_CACHE = {};
+function naraNamaTokoKey(email) {
+  return NARA_NAMA_TOKO_KEY_PREFIX + String(email || "").toLowerCase();
+}
+function naraCleanNamaToko(nama) {
+  return String(nama || "").replace(/\s+/g, " ").trim().slice(0, NARA_NAMA_TOKO_MAX);
+}
+function naraGetNamaToko(email) {
+  var key = String(email || "").toLowerCase();
+  if (key && NARA_NAMA_TOKO_CACHE[key]) { return NARA_NAMA_TOKO_CACHE[key]; }
+  try {
+    var v = naraCleanNamaToko(localStorage.getItem(naraNamaTokoKey(email)) || "");
+    if (v && key) { NARA_NAMA_TOKO_CACHE[key] = v; }
+    return v;
+  } catch (e) { return ""; }
+}
+// Nama penjual yang ditampilkan ke pembeli: Nama Toko kalau ada,
+// kalau belum diisi memakai nama yang tersimpan di listing (nama akun
+// Google saat listing dibuat).
+function naraSellerDisplayName(email, fallback) {
+  var nama = naraGetNamaToko(email);
+  if (nama) { return nama; }
+  return String(fallback || "").trim();
+}
+// Ambil nama toko penjual lain dari server (untuk pembeli yang melihat
+// listing penjual itu) lalu simpan di cache memori. onDone dipanggil
+// dengan true kalau ada nama yang berubah dari yang tampil sekarang.
+function naraResolveSellerNames(emails, onDone) {
+  var list = (emails || []).map(function (e) { return String(e || "").toLowerCase(); })
+    .filter(function (e, i, a) { return e && a.indexOf(e) === i && !NARA_NAMA_TOKO_CACHE[e]; });
+  if (!list.length || typeof forgeGetSeller !== "function") {
+    if (typeof onDone === "function") { try { onDone(false); } catch (e) {} }
+    return;
+  }
+  var jobs = list.map(function (email) {
+    return forgeGetSeller(email).then(function (remote) {
+      if (remote && remote.nama_toko) {
+        var v = naraCleanNamaToko(remote.nama_toko);
+        if (v) { NARA_NAMA_TOKO_CACHE[email] = v; return { email: email, nama: v }; }
+      }
+      return null;
+    }).catch(function () { return null; });
+  });
+  Promise.all(jobs).then(function (results) {
+    var changed = results.some(function (r) { return !!r; });
+    if (typeof onDone === "function") { try { onDone(changed); } catch (e) {} }
+  });
+}
+function naraSetNamaToko(email, nama) {
+  var v = naraCleanNamaToko(nama);
+  var key = String(email || "").toLowerCase();
+  if (!key) { return ""; }
+  try {
+    if (v) { localStorage.setItem(naraNamaTokoKey(email), v); }
+    else { localStorage.removeItem(naraNamaTokoKey(email)); }
+  } catch (e) {}
+  if (v) { NARA_NAMA_TOKO_CACHE[key] = v; }
+  else { delete NARA_NAMA_TOKO_CACHE[key]; }
+  // Listing lama milik penjual ini yang tersimpan di akun ini ikut
+  // memakai nama toko yang baru, supaya langsung tampil benar.
+  try {
+    var customs = JSON.parse(localStorage.getItem("nara_custom_listings") || "[]");
+    var touched = false;
+    customs.forEach(function (l) {
+      if (String(l.penjualEmail || "").toLowerCase() === key && v) {
+        if (l.penjual !== v) { l.penjual = v; touched = true; }
+      }
+    });
+    if (touched) { localStorage.setItem("nara_custom_listings", JSON.stringify(customs)); }
+  } catch (e) {}
+  // Kirim ke server bersama data pendaftaran yang sudah ada — jangan
+  // pernah menimpa status pendaftaran dengan data kosong.
+  if (typeof naraSyncSellerFromServer === "function") {
+    try {
+      naraSyncSellerFromServer(email).then(function () {
+        var rec = getSellerRecord(email);
+        if (rec && typeof forgeSaveSeller === "function") {
+          rec.namaToko = v;
+          try { forgeSaveSeller(email, rec); } catch (e2) {}
+        }
+      });
+    } catch (e) {}
+  }
+  return v;
+}
 function naraMarkSellerPaid(email) {
   var u = getNaraUser();
   var rec = getSellerRecord(email) || { kode: naraSellerCodeFor(email, u ? u.sub : ""), status: "belum_bayar", tanggalBayar: "", berlakuSampai: "" };
   rec.status = "pending";
   rec.tanggalBayar = new Date().toISOString().slice(0, 10);
+  rec.namaToko = naraGetNamaToko(email) || rec.namaToko || "";
   saveSellerRecord(email, rec);
   if (typeof forgeSaveSeller === "function") { try { forgeSaveSeller(email, rec); } catch (e) {} }
   return rec;
@@ -125,6 +221,27 @@ function naraSyncSellerFromServer(email) {
       merged.status = remote.status || "belum_bayar";
     }
     saveSellerRecord(email, merged);
+    // Nama toko: yang dari server selalu diikuti; kalau server belum
+    // punya tapi akun ini sudah punya, kirim yang lokal ke server.
+    if (remote.nama_toko) {
+      var serverNama = naraCleanNamaToko(remote.nama_toko);
+      if (serverNama) {
+        try { localStorage.setItem(naraNamaTokoKey(email), serverNama); } catch (e2) {}
+        NARA_NAMA_TOKO_CACHE[String(email || "").toLowerCase()] = serverNama;
+      }
+    } else {
+      var localNama = naraGetNamaToko(email);
+      if (localNama && typeof forgeSaveSeller === "function") {
+        var pushRec = {
+          kode: merged.kode,
+          status: merged.status,
+          tanggalBayar: merged.tanggalBayar,
+          berlakuSampai: merged.berlakuSampai,
+          namaToko: localNama
+        };
+        try { forgeSaveSeller(email, pushRec); } catch (e3) {}
+      }
+    }
     return merged;
   }).catch(function () { return null; });
 }

@@ -74,6 +74,7 @@ function cardHTML(l) {
       <span class="card-cat">${esc(l.kategori)}</span>
       <h3><a href="detail?id=${esc(l.id)}">${esc(l.nama)}</a></h3>
       <p class="card-desc">${esc(l.deskripsi)}</p>
+      ${(l.penjualEmail || l.penjual) ? `<p style="color:var(--muted);font-size:.85rem;margin:2px 0 0">Penjual: ${esc((typeof naraSellerDisplayName === "function") ? naraSellerDisplayName(l.penjualEmail, l.penjual) : (l.penjual || ""))}</p>` : ""}
       <div class="tech">${(l.teknologi || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
       ${((l.rating && l.rating > 0) || (l.terjual && l.terjual > 0)) ? `<div class="card-meta">${(l.rating && l.rating > 0) ? `<span class="star">&#9733; ${l.rating}</span>` : ""}${(l.terjual && l.terjual > 0) ? `<span>${l.terjual} terjual</span>` : ""}</div>` : ""}
       <div class="card-foot">
@@ -223,7 +224,7 @@ function renderSellerPanel() {
   const featured = document.getElementById("featured-grid");
   function renderFeatured() {
     if (!featured) { return; }
-    const unggulan = getAllListings().filter(l => l.badge === "Terlaris").concat(getAllListings().filter(l => l.badge !== "Terlaris")).slice(0, 6);
+    const unggulan = getAllListings().filter(l => l.badge === "Terlaris").concat(getAllListings().filter(l => l.badge !== "Terlaris")).slice(0, 8);
     renderCards(unggulan, featured);
   }
   if (featured) { renderFeatured(); }
@@ -296,7 +297,7 @@ function renderSellerPanel() {
       <aside class="panel price-box">
         ${l.badge ? `<span class="${badgeClass(l.badge)}" style="position:static">${esc(l.badge)}</span>` : ""}
         <h2 style="margin-top:10px">${esc(l.nama)}</h2>
-        <p style="color:var(--muted)">${esc(l.kategori)}${l.penjual ? ` &middot; Penjual: ${esc(l.penjual)}` : ""}</p>
+        <p style="color:var(--muted)">${esc(l.kategori)}${(l.penjualEmail || l.penjual) ? ` &middot; Penjual: <span id="detail-penjual-nama">${esc((typeof naraSellerDisplayName === "function") ? naraSellerDisplayName(l.penjualEmail, l.penjual) : (l.penjual || ""))}</span>` : ""}</p>
         ${((l.rating && l.rating > 0) || (l.terjual && l.terjual > 0)) ? `<p style="margin:10px 0">${(l.rating && l.rating > 0) ? `<span class="star" style="color:#d97706;font-weight:700">&#9733; ${l.rating}</span>` : ""}${(l.rating && l.rating > 0 && l.terjual && l.terjual > 0) ? " &middot; " : ""}${(l.terjual && l.terjual > 0) ? `${l.terjual} terjual` : ""}</p>` : ""}
         <div><span class="price">${fmtIDR(l.harga)}</span>${l.hargaCoret ? `<span class="coret">${fmtIDR(l.hargaCoret)}</span>` : ""}</div>
         <div style="display:grid;gap:10px;margin-top:18px">
@@ -408,7 +409,7 @@ function renderSellerPanel() {
         demo: document.getElementById("sell-demo").value.trim(),
         linkTambahan: document.getElementById("sell-link-tambahan") ? document.getElementById("sell-link-tambahan").value.trim() : "",
         gambar: gambarUrls,
-        penjual: _user ? _user.name : "",
+        penjual: _user ? ((typeof naraSellerDisplayName === "function") ? naraSellerDisplayName(_user.email, _user.name) : _user.name) : "",
         penjualEmail: _user ? _user.email : "",
         status: "aktif"
       };
@@ -554,7 +555,8 @@ function renderSellerPanel() {
           if (!_l) { return; }
           var _key = String((_l.penjualEmail || _l.penjual || "tanpa-kontak")).toLowerCase();
           if (!_sellers.some(function (s) { return s.key === _key; })) {
-            _sellers.push({ key: _key, nama: _l.penjual || "", email: _l.penjualEmail || "", item: _l.nama });
+            var _sellerNama = (typeof naraSellerDisplayName === "function") ? naraSellerDisplayName(_l.penjualEmail, _l.penjual) : (_l.penjual || "");
+            _sellers.push({ key: _key, nama: _sellerNama, email: _l.penjualEmail || "", item: _l.nama });
           }
         });
         var _sellersEl = document.getElementById("order-sellers");
@@ -595,4 +597,33 @@ function renderSellerPanel() {
       });
     }
   }
+});
+
+// ---------- Nama toko penjual lain ----------
+// Nama toko penjual lain diambil dari server lalu kartu/detail
+// digambar ulang supaya pembeli melihat nama toko yang benar, bukan
+// nama akun Google lama yang tersimpan di listing.
+document.addEventListener("DOMContentLoaded", function () {
+  if (typeof naraResolveSellerNames !== "function" || typeof getAllListings !== "function") { return; }
+  var emails = [];
+  try {
+    getAllListings().forEach(function (l) {
+      if (l.penjualEmail && emails.indexOf(String(l.penjualEmail).toLowerCase()) === -1) {
+        emails.push(String(l.penjualEmail).toLowerCase());
+      }
+    });
+  } catch (e) {}
+  if (!emails.length) { return; }
+  naraResolveSellerNames(emails, function (changed) {
+    if (!changed) { return; }
+    if (typeof window.naraRerenderFeatured === "function") { try { window.naraRerenderFeatured(); } catch (e) {} }
+    if (typeof window.naraRerenderCatalog === "function") { try { window.naraRerenderCatalog(); } catch (e) {} }
+    var span = document.getElementById("detail-penjual-nama");
+    if (span && typeof getListingById === "function" && typeof naraSellerDisplayName === "function") {
+      try {
+        var dl = getListingById(getParam("id"));
+        if (dl) { span.textContent = naraSellerDisplayName(dl.penjualEmail, dl.penjual); }
+      } catch (e) {}
+    }
+  });
 });

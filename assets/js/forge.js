@@ -236,18 +236,43 @@ function forgeSaveSeller(email, rec) {
     tanggal_bayar: rec.tanggalBayar || null,
     berlaku_sampai: rec.berlakuSampai || null
   };
-  return fetch(forgeBaseUrl() + "/rest/v1/sellers", {
-    method: "POST",
-    headers: {
-      "apikey": forgeAnonKey(),
-      "Authorization": "Bearer " + forgeAnonKey(),
-      "Content-Type": "application/json",
-      "Prefer": "resolution=merge-duplicates,return=representation"
-    },
-    body: JSON.stringify(row)
-  }).then(function (res) {
-    if (!res.ok) { throw new Error("Gagal menyimpan."); }
-    return res.json().then(function (data) { return { saved: true, data: data }; });
+  // Nama toko hanya dikirim kalau ada isinya — kalau tidak ada,
+  // kolomnya dibiarkan apa adanya di server.
+  var withNama = !!(rec.namaToko && String(rec.namaToko).trim());
+  if (withNama) { row.nama_toko = String(rec.namaToko).trim(); }
+  function post(payload) {
+    return fetch(forgeBaseUrl() + "/rest/v1/sellers", {
+      method: "POST",
+      headers: {
+        "apikey": forgeAnonKey(),
+        "Authorization": "Bearer " + forgeAnonKey(),
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=representation"
+      },
+      body: JSON.stringify(payload)
+    });
+  }
+  return post(row).then(function (res) {
+    if (res.ok) {
+      return res.json().then(function (data) { return { saved: true, data: data }; });
+    }
+    // Kalau gagal dan tadi menyertakan nama_toko (misal kolomnya belum
+    // ada di database), coba sekali lagi tanpa nama_toko supaya
+    // penyimpanan status pendaftaran tidak ikut gagal.
+    if (withNama) {
+      var retryRow = {
+        email: row.email,
+        kode_unik: row.kode_unik,
+        status: row.status,
+        tanggal_bayar: row.tanggal_bayar,
+        berlaku_sampai: row.berlaku_sampai
+      };
+      return post(retryRow).then(function (res2) {
+        if (!res2.ok) { throw new Error("Gagal menyimpan."); }
+        return res2.json().then(function (data) { return { saved: true, data: data }; });
+      });
+    }
+    throw new Error("Gagal menyimpan.");
   }).catch(function (err) {
     return { saved: false, reason: "forge-error", error: String(err && err.message ? err.message : err) };
   });
@@ -255,14 +280,23 @@ function forgeSaveSeller(email, rec) {
 function forgeGetSeller(email) {
   if (!forgeConfigured()) { return Promise.resolve(null); }
   var q = encodeURIComponent(String(email || "").toLowerCase());
-  return fetch(forgeBaseUrl() + "/rest/v1/sellers?email=eq." + q + "&select=email,kode_unik,status,tanggal_bayar,berlaku_sampai&order=created_at.desc&limit=1", {
-    headers: {
-      "apikey": forgeAnonKey(),
-      "Authorization": "Bearer " + forgeAnonKey()
-    }
-  }).then(function (res) {
+  function get(select) {
+    return fetch(forgeBaseUrl() + "/rest/v1/sellers?email=eq." + q + "&select=" + select + "&order=created_at.desc&limit=1", {
+      headers: {
+        "apikey": forgeAnonKey(),
+        "Authorization": "Bearer " + forgeAnonKey()
+      }
+    });
+  }
+  function parse(res) {
     if (!res.ok) { throw new Error("Gagal memuat."); }
     return res.json();
+  }
+  // Coba dulu dengan nama_toko; kalau kolomnya belum ada di database,
+  // server menolak — coba lagi tanpa kolom itu supaya status penjual
+  // tetap bisa dibaca.
+  return get("email,kode_unik,status,tanggal_bayar,berlaku_sampai,nama_toko").then(parse).catch(function () {
+    return get("email,kode_unik,status,tanggal_bayar,berlaku_sampai").then(parse);
   }).then(function (data) {
     if (Array.isArray(data) && data.length) { return data[0]; }
     return null;

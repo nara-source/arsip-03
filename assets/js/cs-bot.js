@@ -4,7 +4,7 @@
 // mengarahkan ke email CS. Hal SANGAT MENDESAK langsung diarahkan ke email
 // support@sbmedia.my.id — jangan suruh user menunggu bot untuk hal mendesak.
 var CS_BOT_EMAIL = "support@sbmedia.my.id";
-var CS_BOT_QUICK_REPLIES = ["Cara membeli", "Cara menjual", "Biaya pendaftaran", "Rekber", "Cara membayar", "Refund", "Pesanan Masuk", "Hubungi CS"];
+var CS_BOT_QUICK_REPLIES = ["Cara membeli", "Cara menjual", "Biaya pendaftaran", "Rekber", "Cara membayar", "Refund", "Pesanan Masuk", "Nama Toko", "Hubungi CS"];
 
 var CS_BOT_URGENT_KEYWORDS = [
   "sudah bayar", "sudah membayar", "bayar tapi", "sudah transfer", "uang sudah",
@@ -110,6 +110,11 @@ var CS_BOT_KNOWLEDGE = [
     keys: ["pesanan masuk", "ada yang beli", "pembeli baru", "order masuk", "cek pesanan masuk", "jualan laku", "ada pembeli"],
     answer: "Penjual bisa melihat pesanan yang masuk di halaman Akun Saya, bagian Pesanan Masuk. Di sana tampil nama, email, dan nomor WhatsApp pembeli, website yang dibeli, total, dan nomor pesanan. Kalau ada pesanan baru, lonceng notifikasi di atas (di samping ikon keranjang) juga menampilkan pemberitahuan. Setelah pembeli membayar, klik \"Konfirmasi Pembayaran\", lalu kirim file maks. 1x24 jam dan klik \"Kirim File\". Kalau pembeli sudah mengonfirmasi file diterima, pesanan jadi Selesai.",
     link: { text: "Buka Pesanan Masuk", href: "akun#pesanan-masuk" }
+  },
+  {
+    keys: ["nama toko", "ganti nama toko", "ubah nama toko", "nama penjual", "nama toko saya", "nama toko di listing"],
+    answer: "Nama toko adalah nama yang tampil sebagai penjual di listing Anda — Anda yang menentukannya, bukan nama akun Google. Ubah di halaman Akun Saya, bagian Nama Toko: isi nama yang Anda mau (maks. 50 karakter) lalu klik Simpan Nama Toko. Nama toko bisa diubah kapan saja. Nama akun Google Anda tetap dipakai untuk login dan tidak berubah.",
+    link: { text: "Buka Akun Saya", href: "akun" }
   },
   {
     keys: ["notifikasi", "lonceng", "pemberitahuan", "tidak ada notif", "cara tahu ada pesanan"],
