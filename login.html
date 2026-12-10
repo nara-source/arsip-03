@@ -6,7 +6,7 @@
 <title>Masuk — Nara Store</title>
 <meta name="description" content="Masuk ke Nara Store dengan akun Google Anda. Aman, cepat, tanpa kata sandi baru.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261210-3">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210-4">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -58,17 +58,17 @@
   <p class="breadcrumb"><a href="/">Beranda</a> <span>/</span> Masuk</p>
   <div class="page-head" style="text-align:center">
     <h1>Masuk ke Nara Store</h1>
-    <p>Masuk dengan akun Google Anda untuk membeli, menjual, dan melacak pesanan.</p>
+    <p>Masuk dengan akun Google Anda untuk menjual dan melacak pesanan. Tidak mau login dulu? Tidak apa-apa — Anda tetap bisa lihat-lihat dan berbelanja sebagai pengunjung.</p>
   </div>
   <div class="panel" style="text-align:center">
     <div class="alert err google-not-configured" style="display:none;text-align:left">Login Google belum dikonfigurasi. Pemilik website harus mengisi Google Client ID di <code>assets/js/config.js</code> dulu (lihat panduan di README.md). Tombol Google di bawah ini belum bisa dipakai sampai Client ID tersebut diisi.</div>
     <div class="alert err" id="login-error" style="display:none;text-align:left"></div>
     <div data-google-btn style="display:flex;justify-content:center;margin:8px 0 4px;min-height:44px"></div>
     <p style="color:var(--muted);font-size:.9rem">Dengan masuk, Anda menyetujui <a href="syarat-ketentuan" style="color:var(--indigo);font-weight:700">Syarat &amp; Ketentuan</a> dan <a href="kebijakan-privasi" style="color:var(--indigo);font-weight:700">Kebijakan Privasi</a> Nara Store.</p>
-    <div class="demo-box">
-      <h3>Mode Demo (tanpa Google)</h3>
-      <p>Hanya untuk tes tampilan. Akun demo ini <b>bukan</b> login Google asli dan tidak memverifikasi identitas siapa pun.</p>
-      <button type="button" class="btn btn-outline" data-demo-login>Masuk sebagai Pengguna Demo</button>
+    <div class="visitor-box">
+      <h3>Mode Pengunjung (tanpa login)</h3>
+      <p>Tidak perlu login untuk melihat-lihat. Sebagai pengunjung Anda bisa membuka katalog, melihat detail website, memasukkan ke keranjang, dan checkout — cukup isi nama dan email di form checkout. <b>Hanya menjual</b> yang wajib login Google, karena data penjual disimpan di Forgebase.</p>
+      <button type="button" class="btn btn-outline" data-visitor>Lanjutkan sebagai Pengunjung</button>
     </div>
     <div class="panel" style="margin-top:20px;text-align:left;background:#f8f7ff">
       <h3 style="margin-bottom:8px">Keamanan login Anda</h3>
@@ -100,9 +100,9 @@
   </div>
 </footer>
 <script src="assets/js/data.js"></script>
-<script src="assets/js/config.js?v=20261210-2"></script>
-<script src="assets/js/auth.js"></script>
-<script src="assets/js/app.js?v=20261210-3"></script>
-<script src="assets/js/cs-bot.js"></script>
+<script src="assets/js/config.js?v=20261210-4"></script>
+<script src="assets/js/auth.js?v=20261210-4"></script>
+<script src="assets/js/app.js?v=20261210-4"></script>
+<script src="assets/js/cs-bot.js?v=20261210-4"></script>
 </body>
 </html>

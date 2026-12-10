@@ -11,7 +11,7 @@ Marketplace website siap pakai berbahasa Indonesia (harga dalam Rupiah). Situs s
 - **Beranda** (`index.html`) — hero, pencarian, kategori, listing unggulan, cara kerja, testimoni
 - **Katalog** (`katalog.html`) — semua listing dengan pencarian, filter kategori, filter harga, dan sorting (terlaris, rating, termurah, termahal)
 - **Detail** (`detail.html?id=...`) — deskripsi, fitur, teknologi, harga, tombol Beli Sekarang & Tambah ke Keranjang
-- **Jual Website** (`jual.html`) — wajib login Google + centang persetujuan Aturan Penjual; form pasang listing (nama, kategori, harga, deskripsi, teknologi, link demo, upload info); listing tersimpan di `localStorage` dan langsung tampil di katalog
+- **Jual Website** (`jual.html`) — wajib login Google + centang persetujuan Aturan Penjual; form pasang listing (nama, kategori, harga, deskripsi, teknologi, link demo bebas + link tambahan, upload gambar produk maks. 5 gambar @ 5 MB dengan progress nyata; tombol Pasang Listing nonaktif selama upload berjalan); listing tersimpan di Forgebase kalau sudah dikonfigurasi, kalau belum tersimpan lokal di `localStorage` dan langsung tampil di katalog
 - **Keranjang** (`keranjang.html`) — tambah/hapus item, ubah jumlah, ringkasan subtotal + biaya layanan 2%
 - **Checkout** (`checkout.html`) — form data pembeli (otomatis terisi jika sudah login Google), metode pembayaran QRIS / Transfer Bank / Tripay / E-Wallet (simulasi), ringkasan order + nomor order (format `NS-2026-XXXXXX`); pesanan tersimpan ke riwayat pesanan
 - **Login Google** (`login.html`) — Google Identity Services (lihat panduan Client ID di bawah)
@@ -33,7 +33,7 @@ Modern dan profesional, responsif untuk mobile. Warna utama indigo/violet dengan
 
 Login memakai Google Identity Services (GIS). File `assets/js/config.js` berisi `GOOGLE_CLIENT_ID = ""` (kosong) dan `assets/js/auth.js` mengurus init GIS, decode JWT credential, dan menyimpan user (nama, email, foto) ke `localStorage` key `nara_user`. Status login tampil di header semua halaman: belum login → tombol "Masuk dengan Google"; sudah login → nama + avatar/inisial + tombol "Keluar".
 
-**Tanpa Client ID yang valid, tombol Google tidak akan jalan.** Situs ini sengaja tidak pura-pura login berhasil tanpa Google: `login.html` menampilkan pesan jujur "Login Google belum dikonfigurasi". Tersedia mode "Demo (tanpa Google)" yang jelas berlabel Demo, hanya untuk tes tampilan.
+**Tanpa Client ID yang valid, tombol Google tidak akan jalan.** Situs ini sengaja tidak pura-pura login berhasil tanpa Google: `login.html` menampilkan pesan jujur "Login Google belum dikonfigurasi". **Mode Pengunjung:** pembeli TIDAK wajib login — pilih "Lanjutkan sebagai Pengunjung" di halaman Masuk untuk melihat-lihat, masuk keranjang, dan checkout sebagai tamu (cukup isi nama dan email di form checkout). Login Google hanya wajib untuk MENJUAL.
 
 Langkah mendapatkan Client ID (yang harus dilakukan Karina / pemilik website):
 
@@ -45,6 +45,14 @@ Langkah mendapatkan Client ID (yang harus dilakukan Karina / pemilik website):
    - `http://localhost:8000` (untuk tes lokal)
 5. Salin Client ID yang berbentuk `<angka>-<huruf>.apps.googleusercontent.com` dan tempel ke `assets/js/config.js` menggantikan string kosong.
 6. Push perubahan ke GitHub, lalu uji tombol Google di `https://narastore.sbmedia.my.id/login`.
+
+
+## Forgebase (pengganti Supabase) — upload gambar & simpan listing
+
+- Konfigurasi ada di `assets/js/config.js`: `FORGE_URL = "https://forgebase.sbmedia.my.id"`, `FORGE_ANON_KEY = ""` (isi dengan anon public key project Nara Store dari console Forgebase), `FORGE_BUCKET = "product_images"`.
+- Upload gambar memakai `assets/js/forge.js` dengan `XMLHttpRequest` + `upload.onprogress` (progress nyata 0–100% per file dan total). Tombol "Pasang Listing" dinonaktifkan selama upload masih berjalan, supaya submit tidak mendahului upload.
+- Kalau `FORGE_ANON_KEY` masih kosong, situs JUJUR: gambar hanya disimpan sebagai preview lokal sementara dan listing tersimpan lokal di `localStorage` — tidak pura-pura ter-upload ke server. Begitu anon key diisi, upload ke Forgebase Storage (`POST /storage/v1/object/{bucket}/{path}`) dan simpan listing ke tabel `listings` (`POST /rest/v1/listings`) jalan tanpa ubah form.
+- Link demo dan link tambahan di form jual bertipe teks bebas — link apa pun diterima, tidak diblokir dan tidak difilter domainnya. Di halaman detail, link tampil sebagai tombol "Lihat Demo" / "Link Tambahan" (target `_blank`).
 
 ## Struktur File
 

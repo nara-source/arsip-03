@@ -6,7 +6,7 @@
 <title>Jual Website — Nara Store</title>
 <meta name="description" content="Jual website buatanmu di Nara Store. Isi formulir, pasang listing, dan dapatkan pembeli dari seluruh Indonesia.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261210-3">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210-4">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -88,12 +88,22 @@
         </div>
         <div class="field">
           <label for="sell-demo">Link Demo</label>
-          <input type="url" id="sell-demo" placeholder="https://demo-website-anda.com">
+          <input type="text" id="sell-demo" placeholder="Contoh: https://demo-website-anda.com" autocomplete="off">
+          <small>Bebas — isi link apa pun, tidak diblokir.</small>
         </div>
         <div class="field">
-          <label for="sell-file">File / Screenshot</label>
-          <input type="file" id="sell-file" accept="image/*,.zip,.rar">
-          <small>Unggah screenshot atau arsip source code (info file dicatat bersama listing).</small>
+          <label for="sell-link-tambahan">Link Tambahan (opsional)</label>
+          <input type="text" id="sell-link-tambahan" placeholder="Contoh: link portofolio, video demo, atau halaman lain" autocomplete="off">
+          <small>Bebas — link lain yang mau Anda sertakan, tidak diblokir.</small>
+        </div>
+        <div class="field full">
+          <label for="sell-images">Gambar Produk</label>
+          <input type="file" id="sell-images" accept="image/jpeg,image/png,image/webp" multiple>
+          <small>Maksimal 5 gambar, tiap gambar maksimal 5 MB, format JPG, PNG, atau WebP. Gambar diunggah ke Forgebase Storage.</small>
+          <div class="upload-note" id="sell-forge-note" role="status"></div>
+          <div class="upload-previews" id="sell-image-previews"></div>
+          <div class="upload-total" id="sell-upload-total" style="display:none"></div>
+          <div class="alert upload-status" id="sell-upload-status" style="display:none" role="status"></div>
         </div>
       </div>
 <div class="panel" style="background:#f8f7ff;margin-bottom:16px">
@@ -130,9 +140,10 @@
   </div>
 </footer>
 <script src="assets/js/data.js"></script>
-<script src="assets/js/config.js?v=20261210-2"></script>
-<script src="assets/js/auth.js"></script>
-<script src="assets/js/app.js?v=20261210-3"></script>
-<script src="assets/js/cs-bot.js"></script>
+<script src="assets/js/config.js?v=20261210-4"></script>
+<script src="assets/js/auth.js?v=20261210-4"></script>
+<script src="assets/js/forge.js?v=20261210-4"></script>
+<script src="assets/js/app.js?v=20261210-4"></script>
+<script src="assets/js/cs-bot.js?v=20261210-4"></script>
 </body>
 </html>
