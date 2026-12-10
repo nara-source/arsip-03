@@ -449,12 +449,10 @@ function renderSellerPanel() {
         </div>`;
       }).join("");
       const subtotal = cartTotal();
-      const fee = Math.round(subtotal * 0.02);
       summaryEl.innerHTML = `
         <h3 style="margin-bottom:10px">Ringkasan Belanja</h3>
         <div class="summary-row"><span>Subtotal</span><span>${fmtIDR(subtotal)}</span></div>
-        <div class="summary-row"><span>Biaya layanan (2%)</span><span>${fmtIDR(fee)}</span></div>
-        <div class="summary-row total"><span>Total</span><span>${fmtIDR(subtotal + fee)}</span></div>
+        <div class="summary-row total"><span>Total</span><span>${fmtIDR(subtotal)}</span></div>
         <a class="btn btn-primary btn-block" href="checkout" id="btn-goto-checkout" style="margin-top:16px">Lanjut ke Checkout</a>
         <a class="btn btn-outline btn-block" href="katalog" style="margin-top:10px">Lanjut Belanja</a>`;
       var goCheckout = document.getElementById("btn-goto-checkout");
@@ -497,14 +495,12 @@ function renderSellerPanel() {
       emptyEl.style.display = "block";
     } else {
       const subtotal = cartTotal();
-      const fee = Math.round(subtotal * 0.02);
       const rows = cart.map(i => {
         const l = getListingById(i.id);
         return l ? `<div class="summary-row"><span>${esc(l.nama)} &times; ${i.qty}</span><span>${fmtIDR(l.harga * i.qty)}</span></div>` : "";
       }).join("");
       summaryEl.innerHTML = `<h3 style="margin-bottom:10px">Ringkasan Order</h3>${rows}
-        <div class="summary-row"><span>Biaya layanan (2%)</span><span>${fmtIDR(fee)}</span></div>
-        <div class="summary-row total"><span>Total Bayar</span><span>${fmtIDR(subtotal + fee)}</span></div>`;
+        <div class="summary-row total"><span>Total Bayar</span><span>${fmtIDR(subtotal)}</span></div>`;
       // Nama dan email pembeli mengikuti akun Google yang login.
       var _u = _coUser;
       if (_u) {
@@ -519,14 +515,31 @@ function renderSellerPanel() {
         if (!_uNow) { location.href = "login?next=checkout"; return; }
         const nama = document.getElementById("co-nama").value.trim();
         const email = document.getElementById("co-email").value.trim();
-        const metode = (document.querySelector('input[name="metode"]:checked') || {}).value || "QRIS";
         const orderNo = "NS-" + new Date().getFullYear() + "-" + String(Math.floor(100000 + Math.random() * 900000));
         document.getElementById("order-no").textContent = orderNo;
-        document.getElementById("order-total").textContent = fmtIDR(subtotal + fee);
-        document.getElementById("order-metode").textContent = metode;
+        document.getElementById("order-total").textContent = fmtIDR(subtotal);
         document.getElementById("order-nama").textContent = nama;
         document.getElementById("order-email").textContent = email;
-        var order = { no: orderNo, tanggal: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), total: subtotal + fee, metode: metode, nama: nama, email: email, pembeli_nama: _uNow.name || nama, pembeli_email: _uNow.email || email, status: "Pesanan dibuat — menunggu pembayaran", items: cart.map(function (i) { var _l = getListingById(i.id); return _l ? { nama: _l.nama, qty: i.qty, harga: _l.harga } : null; }).filter(Boolean) };
+        // Kontak penjual untuk pembayaran langsung — diambil dari listing
+        // yang dibeli; kalau listing tidak mencantumkan kontak, tampilkan
+        // arahan hubungi CS dengan nomor pesanan.
+        var _sellers = [];
+        cart.forEach(function (i) {
+          var _l = getListingById(i.id);
+          if (!_l) { return; }
+          var _key = String((_l.penjualEmail || _l.penjual || "tanpa-kontak")).toLowerCase();
+          if (!_sellers.some(function (s) { return s.key === _key; })) {
+            _sellers.push({ key: _key, nama: _l.penjual || "", email: _l.penjualEmail || "", item: _l.nama });
+          }
+        });
+        var _sellersEl = document.getElementById("order-sellers");
+        if (_sellersEl) {
+          _sellersEl.innerHTML = _sellers.map(function (s) {
+            if (s.email) { return '<div class="summary-row"><span>' + esc(s.item) + '</span><b>' + esc(s.nama || "Penjual") + ' &middot; ' + esc(s.email) + '</b></div>'; }
+            return '<div class="summary-row"><span>' + esc(s.item) + '</span><b>Penjual</b></div>';
+          }).join("") + '<p style="color:var(--muted);font-size:.88rem;margin-top:8px">Hubungi penjual di atas untuk pembayaran. Kalau kontak penjual tidak tercantum, email CS di support@sbmedia.my.id dengan nomor pesanan Anda.</p>';
+        }
+        var order = { no: orderNo, tanggal: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), total: subtotal, nama: nama, email: email, pembeli_nama: _uNow.name || nama, pembeli_email: _uNow.email || email, status: "Pesanan dibuat — menunggu pembayaran", items: cart.map(function (i) { var _l = getListingById(i.id); return _l ? { nama: _l.nama, qty: i.qty, harga: _l.harga, penjual: _l.penjual || "", penjualEmail: _l.penjualEmail || "" } : null; }).filter(Boolean) };
         try {
           var _orders = JSON.parse(localStorage.getItem("nara_orders") || "[]");
           _orders.unshift(order);

@@ -159,7 +159,6 @@ function forgeSaveOrder(order) {
     pembeli_email: order.pembeli_email || order.email || "",
     items: order.items || [],
     total: order.total,
-    metode: order.metode || "",
     status: order.status || "",
     tanggal: order.tanggal || ""
   };

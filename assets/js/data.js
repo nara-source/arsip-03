@@ -10,7 +10,7 @@ const LISTINGS = [
     terjual: 87,
     teknologi: ["Next.js", "Tailwind CSS", "Stripe"],
     deskripsi: "Toko online fashion lengkap dengan katalog produk, filter ukuran & warna, keranjang, checkout, dan dashboard admin untuk mengelola pesanan.",
-    fitur: ["Katalog produk + filter", "Keranjang & checkout", "Dashboard admin", "Pembayaran QRIS & transfer", "Responsif mobile"],
+    fitur: ["Katalog produk + filter", "Keranjang & checkout", "Dashboard admin", "Pembayaran online", "Responsif mobile"],
     badge: "Terlaris",
     warna: "#7c3aed"
   },
