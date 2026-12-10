@@ -1,6 +1,15 @@
 // Nara Store — logika bersama: render listing, keranjang (localStorage), detail, jual, checkout
 const fmtIDR = n => "Rp " + Number(n).toLocaleString("id-ID");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Link yang diisi penjual TIDAK diblokir dan TIDAK difilter domainnya.
+// Untuk href, link tanpa skema diberi awalan https:// supaya bisa diklik;
+// teks yang tampil tetap persis seperti yang diisi penjual.
+function linkHref(v) {
+  const s = String(v || "").trim();
+  if (!s) { return ""; }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s) || s.startsWith("//")) { return s; }
+  return "https://" + s;
+}
 const initials = nama => nama.split(" ").filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 
 // ---------- Keranjang ----------
@@ -53,7 +62,7 @@ function cardHTML(l) {
   <article class="card">
     <a href="detail?id=${esc(l.id)}" class="card-thumb" style="background:linear-gradient(135deg, ${l.warna || "#4f46e5"}, #7c3aed)">
       ${l.badge ? `<span class="${badgeClass(l.badge)}">${esc(l.badge)}</span>` : ""}
-      <span class="thumb-name">${esc(l.nama)}</span>
+      ${(l.gambar && l.gambar[0]) ? `<img class="card-img" src="${esc(l.gambar[0])}" alt="Gambar ${esc(l.nama)}" loading="lazy">` : `<span class="thumb-name">${esc(l.nama)}</span>`}
     </a>
     <div class="card-body">
       <span class="card-cat">${esc(l.kategori)}</span>
@@ -199,9 +208,10 @@ document.addEventListener("DOMContentLoaded", () => {
       document.title = l.nama + " — Nara Store";
       detailWrap.innerHTML = `
       <div>
-        <div class="detail-preview" style="background:linear-gradient(135deg, ${l.warna || "#4f46e5"}, #7c3aed)">
+        ${(l.gambar && l.gambar.length) ? `<div class="detail-gallery"><img class="detail-img" id="detail-main-img" src="${esc(l.gambar[0])}" alt="Gambar ${esc(l.nama)}">${l.gambar.length > 1 ? `<div class="detail-thumbs">${l.gambar.map((g, i) => `<button type="button" class="detail-thumb${i === 0 ? " active" : ""}" data-detail-img="${esc(g)}" aria-label="Lihat gambar ${i + 1}"><img src="${esc(g)}" alt="Thumbnail ${i + 1}"></button>`).join("")}</div>` : ""}</div>` : `<div class="detail-preview" style="background:linear-gradient(135deg, ${l.warna || "#4f46e5"}, #7c3aed)">
           <div><div class="big">${esc(l.nama)}</div><p style="color:#e0e7ff;margin-top:8px">${esc(l.kategori)} &middot; Preview desain website</p></div>
-        </div>
+        </div>`}
+        ${(l.demo || l.linkTambahan) ? `<div class="panel" style="margin-top:20px"><h3 style="margin:0 0 8px">Link</h3><div class="detail-links">${l.demo ? `<a class="btn btn-outline btn-sm" href="${esc(linkHref(l.demo))}" target="_blank" rel="noopener">Lihat Demo</a>` : ""}${l.linkTambahan ? `<a class="btn btn-outline btn-sm" href="${esc(linkHref(l.linkTambahan))}" target="_blank" rel="noopener">Link Tambahan</a>` : ""}</div>${l.demo ? `<p style="color:var(--muted);font-size:.85rem;margin-top:8px;word-break:break-all">${esc(l.demo)}</p>` : ""}${l.linkTambahan ? `<p style="color:var(--muted);font-size:.85rem;word-break:break-all">${esc(l.linkTambahan)}</p>` : ""}</div>` : ""}
         <div class="panel" style="margin-top:20px">
           <h2>Tentang Website Ini</h2>
           <p style="color:#374151">${esc(l.deskripsi)}</p>
@@ -216,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <aside class="panel price-box">
         ${l.badge ? `<span class="${badgeClass(l.badge)}" style="position:static">${esc(l.badge)}</span>` : ""}
         <h2 style="margin-top:10px">${esc(l.nama)}</h2>
-        <p style="color:var(--muted)">${esc(l.kategori)}</p>
+        <p style="color:var(--muted)">${esc(l.kategori)}${l.penjual ? ` &middot; Penjual: ${esc(l.penjual)}` : ""}</p>
         <p style="margin:10px 0"><span class="star" style="color:#d97706;font-weight:700">&#9733; ${l.rating}</span> &middot; ${l.terjual} terjual</p>
         <div><span class="price">${fmtIDR(l.harga)}</span>${l.hargaCoret ? `<span class="coret">${fmtIDR(l.hargaCoret)}</span>` : ""}</div>
         <div style="display:grid;gap:10px;margin-top:18px">
@@ -229,6 +239,14 @@ document.addEventListener("DOMContentLoaded", () => {
           <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg> Dukungan purna jual 7 hari</span>
         </div>
       </aside>`;
+      detailWrap.querySelectorAll("[data-detail-img]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var main = document.getElementById("detail-main-img");
+          if (main) { main.src = btn.getAttribute("data-detail-img"); }
+          detailWrap.querySelectorAll("[data-detail-img]").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+        });
+      });
       document.getElementById("btn-cart").addEventListener("click", () => { addToCart(l.id); toast("Ditambahkan ke keranjang"); });
       document.getElementById("btn-beli").addEventListener("click", () => { addToCart(l.id); location.href = "checkout"; });
     }
@@ -241,8 +259,15 @@ document.addEventListener("DOMContentLoaded", () => {
     KATEGORI.slice(1).forEach(k => {
       const o = document.createElement("option"); o.value = k; o.textContent = k; catSel.appendChild(o);
     });
-    sellForm.addEventListener("submit", e => {
+    sellForm.addEventListener("submit", async e => {
       e.preventDefault();
+      // Upload gambar TIDAK BOLEH didahului submit: selama masih ada
+      // gambar yang sedang diunggah di belakang, form tidak bisa dikirim.
+      if (typeof NARA_UPLOAD_STATE !== "undefined" && NARA_UPLOAD_STATE.uploading) {
+        const aU = document.getElementById("sell-alert");
+        aU.className = "alert err"; aU.textContent = "Menunggu upload selesai… Gambar masih diunggah, tombol Pasang Listing nonaktif sampai semua gambar 100%.";
+        return;
+      }
       var _user = (typeof getNaraUser === "function") ? getNaraUser() : null;
       if (!_user) {
         const a0 = document.getElementById("sell-alert");
@@ -261,6 +286,11 @@ document.addEventListener("DOMContentLoaded", () => {
         a.className = "alert err"; a.textContent = "Nama website dan harga minimal Rp 50.000 wajib diisi.";
         return;
       }
+      const gambarUrls = (typeof NARA_SELL_IMAGES !== "undefined")
+        ? NARA_SELL_IMAGES.filter(function (im) { return im.status === "done" && im.url; }).map(function (im) { return im.url; })
+        : [];
+      const gambarLocal = (typeof NARA_SELL_IMAGES !== "undefined")
+        && NARA_SELL_IMAGES.some(function (im) { return im.status === "done" && im.local; });
       const item = {
         id: "user-" + Date.now(),
         nama,
@@ -275,16 +305,34 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "Baru",
         warna: "#4f46e5",
         demo: document.getElementById("sell-demo").value.trim(),
+        linkTambahan: document.getElementById("sell-link-tambahan") ? document.getElementById("sell-link-tambahan").value.trim() : "",
+        gambar: gambarUrls,
         penjual: _user ? _user.name : "",
         penjualEmail: _user ? _user.email : ""
       };
+      // Simpan ke Forgebase kalau sudah dikonfigurasi; kalau belum,
+      // simpan lokal dengan catatan jujur (bukan pura-pura ke server).
+      var forgeNote = "";
+      var forgeOk = false;
+      if (typeof forgeSaveListing === "function") {
+        try {
+          var res = await forgeSaveListing(item);
+          forgeOk = !!(res && res.saved);
+          if (!forgeOk) {
+            forgeNote = (res && res.reason === "forge-not-configured")
+              ? " Listing tersimpan lokal (Forgebase belum dikonfigurasi — anon key kosong)."
+              : " Simpan ke Forgebase gagal, listing tersimpan lokal.";
+          }
+        } catch (err) { forgeNote = " Simpan ke Forgebase gagal, listing tersimpan lokal."; }
+      }
       let tambahan = [];
       try { tambahan = JSON.parse(localStorage.getItem("nara_custom_listings") || "[]"); } catch (err) {}
       tambahan.unshift(item);
       localStorage.setItem("nara_custom_listings", JSON.stringify(tambahan));
+      if (typeof NARA_SELL_IMAGES !== "undefined") { NARA_SELL_IMAGES.length = 0; if (typeof renderSellUploadUI === "function") { renderSellUploadUI(); } }
       const a = document.getElementById("sell-alert");
       a.className = "alert ok";
-      a.innerHTML = `Website "<b>${esc(nama)}</b>" berhasil dipasang dan sudah tampil di katalog. <a href="katalog" style="text-decoration:underline">Lihat katalog</a>`;
+      a.innerHTML = `Website "<b>${esc(nama)}</b>" berhasil dipasang dan sudah tampil di katalog.${forgeOk ? " Tersimpan di Forgebase." : (gambarLocal ? " Gambar tersimpan sebagai preview lokal (belum ter-upload ke server)." : "") + forgeNote} <a href="katalog" style="text-decoration:underline">Lihat katalog</a>`;
       sellForm.reset();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });

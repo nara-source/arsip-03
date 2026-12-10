@@ -1,6 +1,7 @@
 // Nara Store — Autentikasi Google (Google Identity Services / GIS)
 // Menyimpan user login di localStorage key "nara_user":
-// { name, email, picture, provider: "google" | "demo", sub, loginAt }
+// { name, email, picture, provider: "google", sub, loginAt }
+// Mode pengunjung BUKAN akun: hanya flag localStorage "nara_visitor".
 // Tanpa GOOGLE_CLIENT_ID yang valid, login Google tidak diinisialisasi dan
 // halaman login menampilkan pesan jujur "belum dikonfigurasi".
 var NARA_USER_KEY = "nara_user";
@@ -8,8 +9,15 @@ var NARA_USER_KEY = "nara_user";
 function getNaraUser() {
   try {
     var u = JSON.parse(localStorage.getItem(NARA_USER_KEY) || "null");
+    if (u && u.provider === "demo") { try { localStorage.removeItem(NARA_USER_KEY); } catch (e2) {} return null; }
     return u && u.email ? u : null;
   } catch (e) { return null; }
+}
+function isVisitorMode() {
+  try { return localStorage.getItem("nara_visitor") === "1" && !getNaraUser(); } catch (e) { return false; }
+}
+function setVisitorMode() {
+  try { localStorage.setItem("nara_visitor", "1"); } catch (e) {}
 }
 function saveNaraUser(user) {
   localStorage.setItem(NARA_USER_KEY, JSON.stringify(user));
@@ -108,24 +116,24 @@ function renderAuth() {
   if (gate) { gate.style.display = user ? "none" : "block"; }
   var form = document.getElementById("sell-form");
   if (form) {
+    if (typeof updateSellSubmitState === "function") { updateSellSubmitState(); return; }
     var submit = form.querySelector('button[type="submit"]');
     if (submit) { submit.disabled = !user; submit.title = user ? "" : "Masuk dengan Google dulu untuk memasang listing."; }
   }
 }
-function initDemoLogin() {
-  document.querySelectorAll("[data-demo-login]").forEach(function (btn) {
+function initVisitorMode() {
+  document.querySelectorAll("[data-visitor]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      saveNaraUser({ name: "Pengguna Demo", email: "demo@narastore.local", picture: "", provider: "demo", sub: "demo", loginAt: new Date().toISOString() });
-      var params = new URLSearchParams(window.location.search);
-      var next = params.get("next") || "/";
-      if (next.indexOf("http") === 0 || next.indexOf("//") === 0) { next = "/"; }
-      window.location.href = next;
+      // Mode pengunjung: TIDAK membuat akun dan TIDAK login. Hanya
+      // menandai sesi ini sebagai pengunjung, lalu ke beranda.
+      setVisitorMode();
+      window.location.href = "/";
     });
   });
 }
 document.addEventListener("DOMContentLoaded", function () {
   renderAuth();
   initGoogleSignIn();
-  initDemoLogin();
+  initVisitorMode();
   document.addEventListener("nara-auth-changed", function () { renderAuth(); });
 });
