@@ -12,15 +12,15 @@ Marketplace website siap pakai berbahasa Indonesia (harga dalam Rupiah). Situs s
 - **Katalog** (`katalog.html`) — semua listing dengan pencarian, filter kategori, filter harga, dan sorting (terlaris, rating, termurah, termahal)
 - **Detail** (`detail.html?id=...`) — deskripsi, fitur, teknologi, harga, tombol Beli Sekarang & Tambah ke Keranjang
 - **Jual Website** (`jual.html`) — wajib login Google + centang persetujuan Aturan Penjual; form pasang listing (nama, kategori, harga, deskripsi, teknologi, link demo bebas + link tambahan, upload gambar produk maks. 5 gambar @ 5 MB dengan progress nyata; tombol Pasang Listing nonaktif selama upload berjalan); listing tersimpan di Forgebase kalau sudah dikonfigurasi, kalau belum tersimpan lokal di `localStorage` dan langsung tampil di katalog
-- **Keranjang** (`keranjang.html`) — tambah/hapus item, ubah jumlah, ringkasan subtotal + biaya layanan 2%
+- **Keranjang** (`keranjang.html`) — tambah/hapus item, ubah jumlah, ringkasan subtotal (tanpa biaya tambahan)
 - **Checkout** (`checkout.html`) — WAJIB login Google (kalau belum login tampil gate login dan tombol Bayar nonaktif); nama dan email pembeli mengikuti akun Google yang login; metode pembayaran QRIS / Transfer Bank / Tripay / E-Wallet (simulasi), ringkasan order + nomor order (format `NS-2026-XXXXXX`); pesanan tersimpan ke riwayat pesanan dan ke tabel `orders` di Forgebase kalau sudah dikonfigurasi
 - **Login Google** (`login.html`) — Google Identity Services (lihat panduan Client ID di bawah)
-- **Aturan Penjual** (`aturan-penjual.html`) — syarat jadi penjual, verifikasi, kewajiban, larangan, harga & biaya layanan 2%, pengiriman maks. 1x24 jam, garansi revisi minor 7 hari, refund & sengketa, sanksi, banding/lapor
+- **Aturan Penjual** (`aturan-penjual.html`) — syarat jadi penjual, verifikasi, kewajiban, larangan, harga & pembayaran langsung ke penjual, pengiriman maks. 1x24 jam, garansi revisi minor 7 hari, refund & sengketa, sanksi, banding/lapor
 - **Pesanan Saya** (`pesanan.html`) — WAJIB login Google; riwayat pesanan milik akun yang login (difilter berdasarkan email akun), lacak pesanan dengan pencarian nomor order, status pesanan
 - **Pusat Bantuan** (`bantuan.html`) — FAQ, Cara Membeli, Cara Menjual, penjelasan Bot CS, dan form Hubungi Kami
 - **Tentang Kami** (`tentang.html`) — profil, keunggulan, dan statistik Nara Store
 - **Syarat & Ketentuan** (`syarat-ketentuan.html`), **Kebijakan Privasi** (`kebijakan-privasi.html`), **Kebijakan Refund** (`kebijakan-refund.html`) — masing-masing halaman terpisah
-- **Bot CS otomatis** — widget chat mengambang di pojok kanan bawah SEMUA halaman (`assets/js/cs-bot.js`, tanpa backend, pencocokan kata kunci). Menjawab seputar cara membeli/menjual, login Google, harga & biaya 2%, pembayaran, pengiriman, garansi, aturan penjual, refund, lacak pesanan, katalog, dan keamanan akun. Ada tombol balasan cepat. Jika tidak tahu, bot jujur mengatakan tidak tahu dan mengarahkan ke email CS. Hal sangat mendesak (sudah bayar tapi file tidak diterima, akun diretas/dicuri, penipuan, malware) langsung diarahkan ke [support@sbmedia.my.id](mailto:support@sbmedia.my.id) dengan link mailto.
+- **Bot CS otomatis** — widget chat mengambang di pojok kanan bawah SEMUA halaman (`assets/js/cs-bot.js`, tanpa backend, pencocokan kata kunci). Menjawab seputar cara membeli/menjual, login Google, harga, pembayaran langsung ke penjual, pengiriman, garansi, aturan penjual, refund, lacak pesanan, katalog, dan keamanan akun. Ada tombol balasan cepat. Jika tidak tahu, bot jujur mengatakan tidak tahu dan mengarahkan ke email CS. Hal sangat mendesak (sudah bayar tapi file tidak diterima, akun diretas/dicuri, penipuan, malware) langsung diarahkan ke [support@sbmedia.my.id](mailto:support@sbmedia.my.id) dengan link mailto.
 - **12 listing contoh** realistis (Rp 350.000 – Rp 4.900.000) dengan rating, jumlah terjual, teknologi, dan badge Terlaris / Baru / Promo
 
 Setiap halaman adalah file `.html` terpisah dengan URL sendiri — bukan satu halaman yang ditumpuk. Semua halaman memakai header/nav dan footer yang sama, dengan link ke semua halaman di atas (tidak ada link mati `#`).
@@ -109,4 +109,4 @@ Atau cukup buka `index.html` langsung di browser (fitur `localStorage` tetap jal
 
 - Checkout masih **simulasi** (tidak memproses pembayaran nyata). Integrasi payment gateway nyata (mis. Tripay / Midtrans) bisa ditambahkan di `checkout.html` + `app.js`.
 - Listing yang dipasang lewat form Jual dan riwayat pesanan tersimpan di `localStorage` browser masing-masing (bukan database server), jadi hanya terlihat di browser yang sama.
-- Biaya layanan konsisten 2% di Keranjang, Checkout, Aturan Penjual, dan jawaban Bot CS.
+- Tidak ada biaya layanan: total yang dibayar pembeli = harga listing; pembayaran diatur langsung antara pembeli dan penjual.
