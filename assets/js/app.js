@@ -75,10 +75,7 @@ function cardHTML(l) {
       <h3><a href="detail?id=${esc(l.id)}">${esc(l.nama)}</a></h3>
       <p class="card-desc">${esc(l.deskripsi)}</p>
       <div class="tech">${(l.teknologi || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
-      <div class="card-meta">
-        <span class="star">&#9733; ${l.rating}</span>
-        <span>${l.terjual} terjual</span>
-      </div>
+      ${((l.rating && l.rating > 0) || (l.terjual && l.terjual > 0)) ? `<div class="card-meta">${(l.rating && l.rating > 0) ? `<span class="star">&#9733; ${l.rating}</span>` : ""}${(l.terjual && l.terjual > 0) ? `<span>${l.terjual} terjual</span>` : ""}</div>` : ""}
       <div class="card-foot">
         <div class="price">${fmtIDR(l.harga)}${l.hargaCoret ? `<small>${fmtIDR(l.hargaCoret)}</small>` : ""}</div>
         ${sold ? `<button class="btn btn-outline btn-sm" disabled>Sudah Terjual</button>` : `<button class="btn btn-primary btn-sm" data-add="${esc(l.id)}">+ Keranjang</button>`}
@@ -263,8 +260,6 @@ function renderSellerPanel() {
       if (priceSel.value === "mahal") list = list.filter(l => l.harga > 2500000);
       if (sortSel.value === "termurah") list.sort((a, b) => a.harga - b.harga);
       if (sortSel.value === "termahal") list.sort((a, b) => b.harga - a.harga);
-      if (sortSel.value === "terlaris") list.sort((a, b) => b.terjual - a.terjual);
-      if (sortSel.value === "rating") list.sort((a, b) => b.rating - a.rating);
       countEl.textContent = list.length + " website ditemukan";
       renderCards(list, katalogGrid);
     }
@@ -302,7 +297,7 @@ function renderSellerPanel() {
         ${l.badge ? `<span class="${badgeClass(l.badge)}" style="position:static">${esc(l.badge)}</span>` : ""}
         <h2 style="margin-top:10px">${esc(l.nama)}</h2>
         <p style="color:var(--muted)">${esc(l.kategori)}${l.penjual ? ` &middot; Penjual: ${esc(l.penjual)}` : ""}</p>
-        <p style="margin:10px 0"><span class="star" style="color:#d97706;font-weight:700">&#9733; ${l.rating}</span> &middot; ${l.terjual} terjual</p>
+        ${((l.rating && l.rating > 0) || (l.terjual && l.terjual > 0)) ? `<p style="margin:10px 0">${(l.rating && l.rating > 0) ? `<span class="star" style="color:#d97706;font-weight:700">&#9733; ${l.rating}</span>` : ""}${(l.rating && l.rating > 0 && l.terjual && l.terjual > 0) ? " &middot; " : ""}${(l.terjual && l.terjual > 0) ? `${l.terjual} terjual` : ""}</p>` : ""}
         <div><span class="price">${fmtIDR(l.harga)}</span>${l.hargaCoret ? `<span class="coret">${fmtIDR(l.hargaCoret)}</span>` : ""}</div>
         <div style="display:grid;gap:10px;margin-top:18px">
           ${((typeof naraIsListingSold === "function") && naraIsListingSold(l.id)) ? `<div class="alert" style="background:#fee2e2;color:#991b1b;border:1.5px solid #fecaca;margin:0">Website ini sudah terjual dan tidak bisa dibeli lagi.</div>` : `<button class="btn btn-amber btn-block" id="btn-beli">Beli Sekarang</button>
@@ -404,7 +399,6 @@ function renderSellerPanel() {
         kategori: catSel.value,
         harga,
         hargaCoret: 0,
-        rating: 5.0,
         terjual: 0,
         teknologi: document.getElementById("sell-teknologi").value.split(",").map(s => s.trim()).filter(Boolean),
         deskripsi: document.getElementById("sell-deskripsi").value.trim() || "Website siap pakai, dijual oleh penjual Nara Store.",
