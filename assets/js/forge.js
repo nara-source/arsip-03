@@ -182,8 +182,8 @@ function forgeSaveOrder(order) {
 
 // ---------- Simpan status pendaftaran penjual (tabel sellers) ----------
 // Dipanggil saat penjual menandai sudah transfer (status "pending").
-// Pemilik toko menyetujui lewat baris yang sama: ubah status menjadi
-// "disetujui" dan isi berlaku_sampai (1 tahun dari tanggal disetujui).
+// Status diubah menjadi "disetujui" beserta berlaku_sampai
+// (1 tahun dari tanggal pendaftaran aktif) lewat baris yang sama.
 // Perubahan itu dibaca kembali lewat forgeGetSeller saat halaman Jual
 // dibuka. Tidak memblokir kalau penyimpanan gagal.
 function forgeSaveSeller(email, rec) {

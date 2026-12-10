@@ -8,9 +8,8 @@ var NARA_LAST_PAGE_KEY = "nara_last_page";
 // ---------- Kode unik & status pendaftaran penjual ----------
 // Setiap akun yang login punya kode unik yang stabil (format NS-XXXXXX),
 // dihitung dari email dan ID akun Google — sama setiap kali login.
-// Kode ini dicantumkan di berita transfer biaya pendaftaran, supaya
-// pemilik toko bisa mencocokkan pembayaran dengan akun yang mendaftar.
-// Status penjual: "belum_bayar" -> "pending" (menunggu verifikasi) ->
+// Kode ini dicantumkan di berita transfer biaya pendaftaran.
+// Status penjual: "belum_bayar" -> "pending" (menunggu diproses) ->
 // "disetujui" (boleh jual, berlaku 1 tahun) -> "kedaluwarsa".
 var NARA_SELLER_KEY_PREFIX = "nara_seller_";
 var NARA_SELLER_FEE = 15000; // Rp15.000 per tahun
@@ -106,8 +105,7 @@ function naraMarkSellerPaid(email) {
   return rec;
 }
 function naraSyncSellerFromServer(email) {
-  // Sinkronisasi status dari server (jika tersedia): persetujuan yang
-  // dilakukan pemilik toko akan tercermin di sini. Tidak memblokir.
+  // Sinkronisasi status dari server (jika tersedia).
   if (typeof forgeGetSeller !== "function") { return Promise.resolve(null); }
   return forgeGetSeller(email).then(function (remote) {
     if (!remote) { return null; }
@@ -118,9 +116,8 @@ function naraSyncSellerFromServer(email) {
       tanggalBayar: remote.tanggal_bayar || (local && local.tanggalBayar) || "",
       berlakuSampai: remote.berlaku_sampai || (local && local.berlakuSampai) || ""
     };
-    // Keputusan persetujuan dari pemilik toko (disetujui/kedaluwarsa)
-    // selalu diikuti; status lain dari server tidak menimpa status
-    // yang sudah tersimpan di sini.
+    // Status disetujui/kedaluwarsa dari server selalu diikuti; status
+    // lain dari server tidak menimpa status yang sudah tersimpan di sini.
     if (remote.status === "disetujui" || remote.status === "kedaluwarsa") {
       merged.status = remote.status;
       merged.berlakuSampai = remote.berlaku_sampai || merged.berlakuSampai;
@@ -148,7 +145,7 @@ function naraLogout() {
   localStorage.removeItem(NARA_USER_KEY);
   document.dispatchEvent(new CustomEvent("nara-auth-changed", { detail: null }));
   renderAuth();
-  if (window.location.pathname.indexOf("jual") !== -1 || window.location.pathname.indexOf("checkout") !== -1 || window.location.pathname.indexOf("pesanan") !== -1) { window.location.reload(); }
+  if (window.location.pathname.indexOf("jual") !== -1 || window.location.pathname.indexOf("checkout") !== -1 || window.location.pathname.indexOf("pesanan") !== -1 || window.location.pathname.indexOf("akun") !== -1) { window.location.reload(); }
 }
 function naraUserInitials(user) {
   if (!user || !user.name) return "NS";
@@ -224,7 +221,7 @@ function renderAuth() {
     var avatar = user.picture
       ? '<img class="user-avatar" src="' + user.picture.replace(/"/g, "") + '" alt="Foto profil ' + String(user.name).replace(/"/g, "") + '">'
       : '<span class="user-avatar user-avatar-text">' + naraUserInitials(user) + "</span>";
-    area.innerHTML = '<a class="user-chip" href="pesanan" title="' + String(user.email).replace(/"/g, "") + '">' + avatar + '<span class="user-name">' + String(user.name).replace(/[<>&"]/g, "") + "</span></a>"
+    area.innerHTML = '<a class="user-chip" href="akun" title="' + String(user.email).replace(/"/g, "") + '">' + avatar + '<span class="user-name">' + String(user.name).replace(/[<>&"]/g, "") + "</span></a>"
       + '<button type="button" class="btn btn-outline btn-sm" data-logout>Keluar</button>';
     var btn = area.querySelector("[data-logout]");
     if (btn) { btn.addEventListener("click", naraLogout); }
@@ -244,6 +241,11 @@ function renderAuth() {
   if (orGate) { orGate.style.display = user ? "none" : "block"; }
   var orContent = document.getElementById("pesanan-content");
   if (orContent) { orContent.style.display = user ? "" : "none"; }
+  // Gate akun: halaman Akun Saya wajib login.
+  var akGate = document.getElementById("akun-login-gate");
+  if (akGate) { akGate.style.display = user ? "none" : "block"; }
+  var akContent = document.getElementById("akun-content");
+  if (akContent) { akContent.style.display = user ? "" : "none"; }
   var form = document.getElementById("sell-form");
   if (form) {
     if (typeof updateSellSubmitState === "function") { updateSellSubmitState(); return; }

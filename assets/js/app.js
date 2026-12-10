@@ -101,9 +101,10 @@ function renderDrawerAuth() {
     var pic = user.picture
       ? '<img class="user-avatar" src="' + String(user.picture).replace(/"/g, "") + '" alt="Foto profil">'
       : '<span class="user-avatar">' + esc(initials(user.name || user.email || "NS")) + "</span>";
-    area.innerHTML = '<div class="drawer-user">' + pic
-      + '<span class="drawer-user-info"><b>' + name + "</b><span>" + email + "</span></span></div>"
-      + '<a class="btn btn-primary btn-block" href="pesanan">Pesanan Saya</a>'
+    var kode = (typeof naraSellerCode === "function") ? naraSellerCode() : "";
+    area.innerHTML = '<a class="drawer-user" href="akun" style="text-decoration:none;color:inherit">' + pic
+      + '<span class="drawer-user-info"><b>' + name + "</b><span>" + email + "</span>"
+      + (kode ? '<span class="drawer-code">Kode: ' + kode + "</span>" : "") + "</span></a>"
       + '<button type="button" class="btn btn-outline btn-block" data-drawer-logout style="margin-top:8px">Keluar</button>';
     var btn = area.querySelector("[data-drawer-logout]");
     if (btn) { btn.addEventListener("click", function () { if (typeof naraLogout === "function") { naraLogout(); } }); }
@@ -183,10 +184,10 @@ function renderSellerPanel() {
     lockSellForm(false);
   } else if (st.status === "pending") {
     panel.innerHTML = '<div class="panel seller-panel-warn" style="background:#fffbeb;margin-bottom:16px">'
-      + '<h3 style="margin-bottom:6px">Pembayaran Sedang Diverifikasi</h3>'
+      + '<h3 style="margin-bottom:6px">Pendaftaran Sedang Diproses</h3>'
       + '<p>Kode penjual Anda: <b class="seller-code">' + kode + '</b></p>'
-      + '<p style="color:var(--muted);font-size:.92rem">Pembayaran Anda sedang diverifikasi (maks. 1x24 jam). Setelah disetujui, form di bawah ini terbuka dan Anda bisa memasang listing.</p>'
-      + '<p style="color:var(--muted);font-size:.92rem">Sudah transfer tapi belum kirim konfirmasi? Kirim konfirmasi ke <a href="mailto:support@sbmedia.my.id" style="color:var(--indigo);font-weight:700">support@sbmedia.my.id</a> dengan kode unik Anda.</p></div>';
+      + '<p style="color:var(--muted);font-size:.92rem">Pendaftaran Anda sedang diproses (maks. 1x24 jam). Setelah pendaftaran aktif, form di bawah ini terbuka dan Anda bisa memasang listing.</p>'
+      + '<p style="color:var(--muted);font-size:.92rem">Butuh bantuan? Hubungi <a href="mailto:support@sbmedia.my.id" style="color:var(--indigo);font-weight:700">support@sbmedia.my.id</a>.</p></div>';
     lockSellForm(true);
   } else {
     var label = st.status === "kedaluwarsa" ? "Pendaftaran Anda Sudah Berakhir" : "Daftar sebagai Penjual";
@@ -202,7 +203,7 @@ function renderSellerPanel() {
       + '<div class="pay-row"><span>Atas nama</span><b>Fikri</b></div></div>'
       + '<p style="color:var(--muted);font-size:.92rem;margin-top:10px">Cantumkan kode penjual Anda di berita/keterangan transfer, lalu klik tombol di bawah ini.</p>'
       + '<button type="button" class="btn btn-primary" id="btn-sudah-transfer" style="margin-top:12px">Saya Sudah Transfer</button>'
-      + '<p style="color:var(--muted);font-size:.88rem;margin-top:10px">Setelah transfer, kirim juga konfirmasi ke <a href="mailto:support@sbmedia.my.id" style="color:var(--indigo);font-weight:700">support@sbmedia.my.id</a> dengan kode unik Anda. Verifikasi maks. 1x24 jam.</p></div>';
+      + '<p style="color:var(--muted);font-size:.88rem;margin-top:10px">Setelah transfer, pendaftaran Anda aktif maks. 1x24 jam.</p></div>';
     lockSellForm(true);
     var btn = document.getElementById("btn-sudah-transfer");
     if (btn) {
@@ -393,7 +394,7 @@ function renderSellerPanel() {
         rating: 5.0,
         terjual: 0,
         teknologi: document.getElementById("sell-teknologi").value.split(",").map(s => s.trim()).filter(Boolean),
-        deskripsi: document.getElementById("sell-deskripsi").value.trim() || "Website siap pakai, dijual oleh penjual terverifikasi Nara Store.",
+        deskripsi: document.getElementById("sell-deskripsi").value.trim() || "Website siap pakai, dijual oleh penjual Nara Store.",
         fitur: ["Source code lengkap", "Panduan instalasi", "Dukungan penjual"],
         badge: "Baru",
         warna: "#4f46e5",

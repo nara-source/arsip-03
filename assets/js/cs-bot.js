@@ -4,7 +4,7 @@
 // mengarahkan ke email CS. Hal SANGAT MENDESAK langsung diarahkan ke email
 // support@sbmedia.my.id — jangan suruh user menunggu bot untuk hal mendesak.
 var CS_BOT_EMAIL = "support@sbmedia.my.id";
-var CS_BOT_QUICK_REPLIES = ["Cara membeli", "Cara menjual", "Biaya pendaftaran", "Metode pembayaran", "Refund", "Hubungi CS"];
+var CS_BOT_QUICK_REPLIES = ["Cara membeli", "Cara menjual", "Biaya pendaftaran", "Rekber", "Metode pembayaran", "Refund", "Hubungi CS"];
 
 var CS_BOT_URGENT_KEYWORDS = [
   "sudah bayar", "sudah membayar", "bayar tapi", "sudah transfer", "uang sudah",
@@ -18,38 +18,53 @@ var CS_BOT_URGENT_KEYWORDS = [
 var CS_BOT_KNOWLEDGE = [
   {
     keys: ["cara membeli", "cara beli", "bagaimana membeli", "gimana beli", "beli website", "membeli"],
-    answer: "Cara membeli di Nara Store: 1) Buka Katalog, lihat detail website yang Anda mau — melihat-lihat bisa tanpa login. 2) Klik Tambah ke Keranjang atau Beli Sekarang. 3) Untuk checkout, masuk dulu dengan Google. Setelah masuk, Anda kembali ke halaman terakhir dan bisa lanjut checkout. 4) Di Checkout, isi nomor WhatsApp dan kota (nama dan email mengikuti akun Google Anda), pilih metode pembayaran. 5) File dikirim maks. 1x24 jam setelah pembayaran terkonfirmasi. Panduan lengkap ada di Pusat Bantuan, bagian Cara Membeli.",
+    answer: "Cara membeli di Nara Store: 1) Buka Katalog, lihat detail website yang Anda mau — melihat-lihat bisa tanpa login. 2) Klik Tambah ke Keranjang atau Beli Sekarang. 3) Untuk checkout, masuk dulu dengan Google. Setelah masuk, Anda kembali ke halaman terakhir dan bisa lanjut checkout. 4) Di Checkout, isi nomor WhatsApp dan kota (nama dan email mengikuti akun Google Anda), pilih metode pembayaran. 5) Pembayaran dan pengiriman file diatur langsung antara Anda dan penjual — file dikirim maks. 1x24 jam setelah pembayaran. Panduan lengkap ada di Pusat Bantuan, bagian Cara Membeli.",
     link: { text: "Lihat Cara Membeli", href: "bantuan#cara-membeli" }
   },
   {
     keys: ["cara menjual", "cara jual", "gimana jual", "jual website", "menjadi penjual", "jadi penjual", "pasang listing"],
-    answer: "Cara menjual di Nara Store: 1) Masuk dengan akun Google di halaman Masuk — menjual WAJIB login. 2) Daftar sebagai penjual di halaman Jual Website: biaya pendaftaran Rp15.000 untuk 1 tahun, bayar via transfer SeaBank, lalu tunggu persetujuan (maks. 1x24 jam). 3) Baca Aturan Penjual sampai selesai. 4) Setelah pendaftaran disetujui, isi nama, kategori, harga, deskripsi, teknologi, link demo (bebas, tidak diblokir) dan link tambahan, lalu unggah gambar produk (maks. 5 gambar, tiap gambar maks. 5 MB) — tunggu sampai upload 100% baru klik Pasang Listing. 5) Centang persetujuan Aturan Penjual, lalu pasang listing. Listing langsung tampil di katalog. Ingat: deskripsi harus jujur, karya harus asli milik Anda, dan file wajib dikirim maks. 1x24 jam.",
+    answer: "Cara menjual di Nara Store: 1) Masuk dengan akun Google di halaman Masuk — menjual WAJIB login. 2) Daftar sebagai penjual di halaman Jual Website: biaya pendaftaran Rp15.000 untuk 1 tahun, bayar via transfer SeaBank, lalu pendaftaran Anda aktif maks. 1x24 jam. 3) Baca Aturan Penjual sampai selesai. 4) Setelah pendaftaran aktif, isi nama, kategori, harga, deskripsi, teknologi, link demo (bebas, tidak diblokir) dan link tambahan, lalu unggah gambar produk (maks. 5 gambar, tiap gambar maks. 5 MB) — tunggu sampai upload 100% baru klik Pasang Listing. 5) Centang persetujuan Aturan Penjual, lalu pasang listing. Listing langsung tampil di katalog. Ingat: deskripsi harus jujur, karya harus asli milik Anda, dan file wajib dikirim maks. 1x24 jam setelah pembayaran.",
     link: { text: "Baca Aturan Penjual", href: "aturan-penjual" }
   },
   {
     keys: ["biaya pendaftaran", "pendaftaran penjual", "daftar jual", "biaya daftar", "berapa biaya pendaftaran", "biaya jual"],
-    answer: "Biaya pendaftaran penjual Nara Store adalah Rp15.000 untuk 1 tahun. Setelah disetujui, Anda bisa memasang listing selama 1 tahun. Kalau masa pendaftaran habis, perpanjang lagi dengan biaya yang sama. Pembayaran hanya via transfer SeaBank — nomor rekening tercantum di halaman Jual Website setelah Anda login.",
+    answer: "Biaya pendaftaran penjual Nara Store adalah Rp15.000 untuk 1 tahun. Setelah pendaftaran aktif, Anda bisa memasang listing selama 1 tahun. Kalau masa pendaftaran habis, perpanjang lagi dengan biaya yang sama. Pembayaran hanya via transfer SeaBank — nomor rekening tercantum di halaman Jual Website setelah Anda login.",
     link: { text: "Buka Jual Website", href: "jual" }
   },
   {
     keys: ["cara membayar biaya pendaftaran", "bayar pendaftaran", "cara bayar pendaftaran", "seabank", "transfer pendaftaran", "nomor rekening", "rekening seabank", "bayar daftar"],
-    answer: "Cara membayar biaya pendaftaran penjual (Rp15.000/tahun): transfer ke SeaBank 901368201602 a/n Fikri. Cantumkan kode unik penjual Anda di berita/keterangan transfer — kode itu tampil di halaman Jual Website setelah Anda login. Setelah transfer, klik \"Saya Sudah Transfer\" di halaman Jual Website, lalu kirim juga konfirmasi ke support@sbmedia.my.id dengan kode unik Anda.",
+    answer: "Cara membayar biaya pendaftaran penjual (Rp15.000/tahun): transfer ke SeaBank 901368201602 a/n Fikri. Cantumkan kode unik penjual Anda di berita/keterangan transfer — kode itu tampil di halaman Akun Saya dan di halaman Jual Website setelah Anda login. Setelah transfer, klik \"Saya Sudah Transfer\" di halaman Jual Website.",
     link: { text: "Buka Jual Website", href: "jual" }
   },
   {
     keys: ["kode unik", "kode penjual", "kode saya", "kode pendaftaran"],
-    answer: "Kode unik penjual adalah kode identitas Anda sebagai penjual, formatnya NS-XXXXXX. Kode ini tampil di halaman Jual Website setelah Anda login. Cantumkan kode ini di berita transfer saat membayar biaya pendaftaran, dan sertakan juga saat mengirim konfirmasi ke support@sbmedia.my.id. Kode ini dipakai untuk mencocokkan pembayaran Anda dengan akun Anda.",
+    answer: "Kode unik penjual adalah kode identitas Anda sebagai penjual, formatnya NS-XXXXXX. Kode ini tampil di halaman Akun Saya — lengkap dengan tombol Salin Kode — dan di halaman Jual Website setelah Anda login. Cantumkan kode ini di berita transfer saat membayar biaya pendaftaran.",
     link: { text: "Buka Jual Website", href: "jual" }
   },
   {
-    keys: ["sudah transfer biaya pendaftaran", "verifikasi pembayaran", "berapa lama verifikasi", "konfirmasi pembayaran", "status pending", "menunggu verifikasi", "sudah transfer"],
-    answer: "Verifikasi pembayaran pendaftaran penjual maks. 1x24 jam setelah Anda klik \"Saya Sudah Transfer\" dan mengirim konfirmasi ke support@sbmedia.my.id dengan kode unik Anda. Selama menunggu, status Anda \"pending\" dan form jual masih terkunci. Setelah disetujui, form terbuka dan Anda bisa memasang listing.",
+    keys: ["sudah transfer biaya pendaftaran", "berapa lama pendaftaran aktif", "status pending", "menunggu pendaftaran", "sudah transfer", "pendaftaran aktif"],
+    answer: "Pendaftaran penjual aktif maks. 1x24 jam setelah Anda klik \"Saya Sudah Transfer\" di halaman Jual Website. Selama menunggu, status Anda \"pending\" dan form jual masih terkunci. Setelah pendaftaran aktif, form terbuka dan Anda bisa memasang listing.",
     link: { text: "Buka Jual Website", href: "jual" }
   },
   {
     keys: ["listing pending", "listing belum tampil", "kenapa listing", "belum tampil", "listing saya", "listing tidak tampil"],
-    answer: "Listing belum tampil biasanya karena pendaftaran penjual Anda belum disetujui atau pembayaran belum terverifikasi. Cek status Anda di halaman Jual Website: kalau masih \"pending\", tunggu verifikasi maks. 1x24 jam. Kalau belum bayar, selesaikan dulu biaya pendaftaran Rp15.000 via transfer SeaBank. Kalau sudah lewat 1x24 jam, email CS di support@sbmedia.my.id dengan kode unik Anda.",
+    answer: "Listing belum tampil biasanya karena pendaftaran penjual Anda belum aktif. Cek status Anda di halaman Akun Saya atau Jual Website: kalau masih \"pending\", tunggu maks. 1x24 jam. Kalau belum bayar, selesaikan dulu biaya pendaftaran Rp15.000 via transfer SeaBank. Butuh bantuan? Hubungi support@sbmedia.my.id.",
     link: { text: "Buka Jual Website", href: "jual" }
+  },
+  {
+    keys: ["apa itu rekber", "rekber", "rekening bersama", "perantara", "tidak percaya"],
+    answer: "Rekber (rekening bersama) adalah layanan perantara dari admin Nara Store. Kalau pembeli atau penjual tidak percaya dengan transaksi langsung, admin bisa menjadi perantara yang memegang pembayaran sampai file diterima pembeli. Fee rekber hanya Rp5.000 untuk setiap transaksi.",
+    link: { text: "Baca FAQ Rekber", href: "bantuan" }
+  },
+  {
+    keys: ["fee rekber", "biaya rekber", "berapa fee rekber", "berapa biaya rekber"],
+    answer: "Fee rekber hanya Rp5.000 untuk setiap transaksi.",
+    link: { text: "Baca FAQ Rekber", href: "bantuan" }
+  },
+  {
+    keys: ["cara pakai rekber", "pakai rekber", "cara menggunakan rekber", "mau rekber", "minta rekber", "transaksi aman"],
+    answer: "Untuk memakai rekber, hubungi admin lewat support@sbmedia.my.id, sebutkan nomor pesanan dan kode unik Anda, lalu ikuti arahan admin.",
+    link: { text: "Baca FAQ Rekber", href: "bantuan" }
   },
   {
     keys: ["login google", "masuk google", "cara login", "cara masuk", "sign in", "daftar", "buat akun", "login"],
@@ -73,7 +88,7 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["pengiriman", "kirim file", "berapa lama", "kapan dikirim", "file dikirim", "lama pengiriman"],
-    answer: "File dikirim maks. 1x24 jam setelah pembayaran terkonfirmasi. Yang Anda terima: source code lengkap, panduan instalasi dan deployment, file desain dan aset. Jika lewat 1x24 jam dan file belum diterima, itu hal mendesak — segera email CS dengan nomor pesanan Anda.",
+    answer: "File dikirim maks. 1x24 jam setelah pembayaran. Yang Anda terima: source code lengkap, panduan instalasi dan deployment, file desain dan aset. Pembayaran dan pengiriman file diatur langsung antara Anda dan penjual. Jika lewat 1x24 jam dan file belum diterima, itu hal mendesak — segera email CS dengan nomor pesanan Anda.",
     link: { text: "Lacak Pesanan", href: "pesanan" }
   },
   {
@@ -88,7 +103,7 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["refund", "pengembalian dana", "minta refund", "sengketa", "uang kembali", "komplain"],
-    answer: "Refund bisa diajukan jika file tidak dikirim dalam 1x24 jam, file tidak sesuai deskripsi, file rusak/tidak dapat dijalankan, atau terbukti melanggar hak cipta/mengandung malware. Caranya: hubungi penjual dulu (maks. 1x24 jam), lalu email CS di support@sbmedia.my.id dengan nomor pesanan, bukti pembayaran, dan bukti masalah. Nara Store memediasi dan menjawab maks. 3 hari kerja. Detail lengkap ada di Kebijakan Refund.",
+    answer: "Refund bisa diajukan jika file tidak dikirim dalam 1x24 jam, file tidak sesuai deskripsi, file rusak/tidak dapat dijalankan, atau terbukti melanggar hak cipta/mengandung malware. Caranya: hubungi penjual dulu (maks. 1x24 jam), lalu email CS di support@sbmedia.my.id dengan nomor pesanan, bukti pembayaran, dan bukti masalah. CS akan membantu menyelesaikannya dan menjawab maks. 3 hari kerja. Detail lengkap ada di Kebijakan Refund.",
     link: { text: "Baca Kebijakan Refund", href: "kebijakan-refund" }
   },
   {
@@ -151,7 +166,7 @@ function findBotReply(input) {
   if (best) { return { urgent: false, text: best.answer, link: best.link }; }
   return {
     urgent: false,
-    text: "Maaf, saya belum tahu jawaban untuk pertanyaan itu. Bot CS ini hanya bisa menjawab seputar Nara Store: cara membeli, cara menjual, biaya pendaftaran penjual, login Google, harga dan biaya layanan 2%, metode pembayaran, pengiriman file, garansi, aturan penjual, refund, lacak pesanan, katalog, dan keamanan akun. Untuk pertanyaan di luar itu, silakan email CS di support@sbmedia.my.id — tim manusia akan membantu Anda."
+    text: "Maaf, saya belum tahu jawaban untuk pertanyaan itu. Bot CS ini hanya bisa menjawab seputar Nara Store: cara membeli, cara menjual, biaya pendaftaran penjual, rekber, login Google, harga dan biaya layanan 2%, metode pembayaran, pengiriman file, garansi, aturan penjual, refund, lacak pesanan, katalog, dan keamanan akun. Untuk pertanyaan di luar itu, silakan email CS di support@sbmedia.my.id — tim manusia akan membantu Anda."
   };
 }
 
@@ -236,7 +251,7 @@ function csBotInitWidget() {
     var v = inp.value.trim();
     if (v) { csBotAsk(v); }
   });
-  csBotAddMessage("Halo! Saya Bot CS Nara Store. Saya bisa menjawab seputar cara membeli, cara menjual, biaya pendaftaran penjual, login Google, pembayaran, pengiriman file, garansi, aturan penjual, refund, dan lacak pesanan. Silakan pilih balasan cepat di bawah atau tulis pertanyaan Anda.", "bot");
+  csBotAddMessage("Halo! Saya Bot CS Nara Store. Saya bisa menjawab seputar cara membeli, cara menjual, biaya pendaftaran penjual, rekber, login Google, pembayaran, pengiriman file, garansi, aturan penjual, refund, dan lacak pesanan. Silakan pilih balasan cepat di bawah atau tulis pertanyaan Anda.", "bot");
 }
 if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", csBotInitWidget);
