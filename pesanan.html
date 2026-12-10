@@ -6,31 +6,56 @@
 <title>Pesanan Saya — Nara Store</title>
 <meta name="description" content="Riwayat pesanan dan lacak pesanan Nara Store. Lihat status pembayaran dan pengiriman file website Anda.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210-3">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <header>
   <div class="container nav">
-    <a class="logo" href="index.html"><span class="logo-mark">N</span><span>Nara<em>Store</em></span></a>
-    <nav class="nav-links">
-      <a href="index.html">Beranda</a>
-      <a href="katalog.html">Katalog</a>
-      <a href="jual.html">Jual Website</a>
-      <a href="keranjang.html">Keranjang</a>
-      <a href="pesanan.html" class="active">Pesanan</a>
-      <a href="bantuan.html">Bantuan</a>
+    <a class="logo" href="/"><span class="logo-mark">N</span><span>Nara<em>Store</em></span></a>
+    <nav class="nav-links" aria-label="Navigasi utama">
+      <a href="/">Beranda</a>
+      <a href="katalog">Katalog</a>
+      <a href="jual">Jual Website</a>
+      <a href="keranjang">Keranjang</a>
+      <a href="pesanan" class="active">Pesanan</a>
+      <a href="bantuan">Bantuan</a>
     </nav>
     <div class="nav-actions">
-      <a class="cart-btn" href="keranjang.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg> Keranjang <span class="cart-count" style="display:none">0</span></a>
+      <a class="cart-btn cart-icon-btn" href="keranjang" aria-label="Keranjang belanja"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg><span class="cart-count" style="display:none">0</span></a>
       <div id="auth-area" class="auth-area"></div>
-      <a class="btn btn-primary btn-sm btn-jual" href="jual.html">Jual Website</a>
+      <a class="btn btn-primary btn-sm btn-jual" href="jual">Jual Website</a>
+      <button type="button" class="hamburger" id="hamburger-btn" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-drawer"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<aside class="nav-drawer" id="nav-drawer" aria-label="Menu navigasi" aria-hidden="true">
+  <div class="drawer-head">
+    <a class="logo" href="/"><span class="logo-mark">N</span><span>Nara<em>Store</em></span></a>
+    <button type="button" class="drawer-close" id="drawer-close-btn" aria-label="Tutup menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="drawer-auth" id="drawer-auth-area"></div>
+  <nav class="drawer-links" aria-label="Menu">
+    <a href="/">Beranda</a>
+    <a href="katalog">Katalog</a>
+    <a href="jual">Jual Website</a>
+    <a href="keranjang">Keranjang</a>
+    <a href="pesanan" class="active">Pesanan</a>
+    <a href="bantuan">Bantuan</a>
+    <a href="aturan-penjual">Aturan Penjual</a>
+    <a href="tentang">Tentang Kami</a>
+    <a href="bantuan#hubungi-kami">Pusat Bantuan</a>
+  </nav>
+  <div class="drawer-foot">
+    <span>Butuh bantuan?</span>
+    <a href="mailto:support@sbmedia.my.id">support@sbmedia.my.id</a>
+  </div>
+</aside>
+
 
 <main class="container" style="max-width:860px;padding-bottom:56px">
-  <p class="breadcrumb"><a href="index.html">Beranda</a> <span>/</span> Pesanan Saya</p>
+  <p class="breadcrumb"><a href="/">Beranda</a> <span>/</span> Pesanan Saya</p>
   <div class="page-head">
     <h1>Pesanan Saya</h1>
     <p id="pesanan-sub">Riwayat pesanan Anda di perangkat ini. Pesanan tersimpan di browser Anda (localStorage).</p>
@@ -57,12 +82,12 @@
   <div class="container">
     <div class="foot-grid">
       <div>
-        <a class="logo" href="index.html" style="color:#fff"><span class="logo-mark">N</span><span>Nara<em>Store</em></span></a>
+        <a class="logo" href="/" style="color:#fff"><span class="logo-mark">N</span><span>Nara<em>Store</em></span></a>
         <p style="margin-top:12px;color:#9ca3af">Marketplace jual beli website siap pakai. Aman, cepat, dan terpercaya untuk bisnis Anda.</p>
       </div>
-      <div><h4>Marketplace</h4><a href="katalog.html">Katalog Website</a><a href="jual.html">Jual Website</a><a href="keranjang.html">Keranjang</a><a href="checkout.html">Checkout</a><a href="pesanan.html">Pesanan Saya</a></div>
-      <div><h4>Bantuan</h4><a href="bantuan.html">Pusat Bantuan</a><a href="bantuan.html#cara-membeli">Cara Membeli</a><a href="bantuan.html#cara-menjual">Cara Menjual</a><a href="aturan-penjual.html">Aturan Penjual</a><a href="tentang.html">Tentang Kami</a></div>
-      <div><h4>Legal</h4><a href="syarat-ketentuan.html">Syarat &amp; Ketentuan</a><a href="kebijakan-privasi.html">Kebijakan Privasi</a><a href="kebijakan-refund.html">Kebijakan Refund</a><a href="login.html">Masuk dengan Google</a></div>
+      <div><h4>Marketplace</h4><a href="katalog">Katalog Website</a><a href="jual">Jual Website</a><a href="keranjang">Keranjang</a><a href="checkout">Checkout</a><a href="pesanan">Pesanan Saya</a></div>
+      <div><h4>Bantuan</h4><a href="bantuan">Pusat Bantuan</a><a href="bantuan#cara-membeli">Cara Membeli</a><a href="bantuan#cara-menjual">Cara Menjual</a><a href="aturan-penjual">Aturan Penjual</a><a href="tentang">Tentang Kami</a></div>
+      <div><h4>Legal</h4><a href="syarat-ketentuan">Syarat &amp; Ketentuan</a><a href="kebijakan-privasi">Kebijakan Privasi</a><a href="kebijakan-refund">Kebijakan Refund</a><a href="login">Masuk dengan Google</a></div>
       <div><h4>Kontak</h4><a href="mailto:support@sbmedia.my.id">support@sbmedia.my.id</a><a href="https://narastore.sbmedia.my.id">narastore.sbmedia.my.id</a><p style="color:#9ca3af;font-size:.88rem;margin-top:8px">Layanan pelanggan: Senin–Sabtu, 09.00–18.00 WIB. Email CS dibalas maks. 1x24 jam.</p></div>
     </div>
     <div class="foot-bottom">&copy; 2026 Nara Store. Seluruh hak cipta dilindungi.</div>
@@ -71,7 +96,7 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/config.js?v=20261210-2"></script>
 <script src="assets/js/auth.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=20261210-3"></script>
 <script src="assets/js/cs-bot.js"></script>
 <script>
 (function () {
@@ -82,7 +107,7 @@
     var el = document.getElementById("pesanan-list");
     if (q) { var s = q.trim().toLowerCase(); list = list.filter(function (o) { return (o.no || "").toLowerCase().indexOf(s) !== -1 || (o.nama || "").toLowerCase().indexOf(s) !== -1; }); }
     if (!list.length) {
-      el.innerHTML = '<div class="empty"><b>Belum ada pesanan</b>' + (q ? 'Tidak ada pesanan yang cocok dengan pencarian Anda.' : 'Pesanan yang Anda buat lewat checkout akan tampil di sini.') + '<br><a class="btn btn-primary" href="katalog.html" style="margin-top:16px">Lihat Katalog</a></div>';
+      el.innerHTML = '<div class="empty"><b>Belum ada pesanan</b>' + (q ? 'Tidak ada pesanan yang cocok dengan pencarian Anda.' : 'Pesanan yang Anda buat lewat checkout akan tampil di sini.') + '<br><a class="btn btn-primary" href="katalog" style="margin-top:16px">Lihat Katalog</a></div>';
       return;
     }
     el.innerHTML = list.map(function (o) {
