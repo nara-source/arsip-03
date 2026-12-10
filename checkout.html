@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Checkout — Nara Store</title>
-<meta name="description" content="Checkout Nara Store. Bayar dengan QRIS, transfer bank, e-wallet, atau Tripay.">
+<meta name="description" content="Checkout Nara Store. Buat pesanan, lalu bayar langsung ke penjual.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261210-8">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210-9">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -59,7 +59,7 @@
 <main class="container" style="padding-bottom:56px">
   <div class="page-head">
     <h1>Checkout</h1>
-    <p>Lengkapi data pembeli dan pilih metode pembayaran.</p>
+    <p>Lengkapi data pembeli untuk membuat pesanan.</p>
   </div>
 
   <div class="alert" id="checkout-login-gate" style="display:none;background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe">Masuk dengan Google untuk melanjutkan. <a href="login?next=checkout" style="text-decoration:underline;font-weight:800">Masuk dengan Google</a></div>
@@ -92,31 +92,8 @@
           <input type="text" id="co-kota" placeholder="Contoh: Jakarta">
         </div>
       </div>
-      <h3 style="margin:8px 0 12px">Metode Pembayaran</h3>
-      <div class="pay-methods">
-        <label class="pay-opt">
-          <input type="radio" name="metode" value="QRIS" checked>
-          <span class="pay-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v7h-7"/></svg></span>
-          <span><b>QRIS</b><span>Scan kode QR dari semua aplikasi pembayaran</span></span>
-        </label>
-        <label class="pay-opt">
-          <input type="radio" name="metode" value="Transfer Bank">
-          <span class="pay-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M7 21v-8h10v8"/></svg></span>
-          <span><b>Transfer Bank</b><span>BCA, Mandiri, BRI, BNI</span></span>
-        </label>
-        <label class="pay-opt">
-          <input type="radio" name="metode" value="Tripay">
-          <span class="pay-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg></span>
-          <span><b>Tripay</b><span>Virtual account &amp; gerai retail (Alfamart, Indomaret)</span></span>
-        </label>
-        <label class="pay-opt">
-          <input type="radio" name="metode" value="E-Wallet">
-          <span class="pay-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M16 15h2"/></svg></span>
-          <span><b>E-Wallet</b><span>GoPay, OVO, DANA, ShopeePay</span></span>
-        </label>
-      </div>
       <p style="color:var(--muted);font-size:.88rem;margin-top:12px">Pembayaran dan pengiriman file diatur langsung antara Anda dan penjual.</p>
-      <button type="submit" id="checkout-submit" class="btn btn-amber btn-block" style="margin-top:20px">Bayar Sekarang</button>
+      <button type="submit" id="checkout-submit" class="btn btn-amber btn-block" style="margin-top:20px">Buat Pesanan</button>
     </form>
     <div class="summary" id="checkout-summary"></div>
   </div>
@@ -124,13 +101,17 @@
   <div class="panel order-box" id="order-success" style="display:none">
     <div class="ok-circle"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
     <h2>Pesanan Berhasil Dibuat</h2>
-    <p style="color:var(--muted)">Terima kasih! Instruksi pembayaran telah dikirim ke email Anda.</p>
+    <p style="color:var(--muted)">Terima kasih! Pesanan Anda sudah dibuat dengan status Menunggu pembayaran.</p>
     <div class="order-no" id="order-no">NS-2026-000000</div>
     <div style="max-width:420px;margin:0 auto;text-align:left">
       <div class="summary-row"><span>Nama Pembeli</span><b id="order-nama">—</b></div>
       <div class="summary-row"><span>Email</span><b id="order-email">—</b></div>
-      <div class="summary-row"><span>Metode Pembayaran</span><b id="order-metode">—</b></div>
       <div class="summary-row total"><span>Total Bayar</span><span id="order-total">—</span></div>
+    </div>
+    <div style="max-width:420px;margin:20px auto 0;text-align:left">
+      <h3 style="margin-bottom:8px">Hubungi Penjual untuk Pembayaran</h3>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:10px">Pembayaran dan pengiriman file diatur langsung antara Anda dan penjual.</p>
+      <div id="order-sellers"></div>
     </div>
     <a class="btn btn-primary" href="katalog" style="margin-top:20px">Kembali ke Katalog</a>
   </div>
@@ -151,11 +132,11 @@
     <div class="foot-bottom">&copy; 2026 Nara Store. Seluruh hak cipta dilindungi.</div>
   </div>
 </footer>
-<script src="assets/js/data.js?v=20261210-8"></script>
-<script src="assets/js/config.js?v=20261210-8"></script>
-<script src="assets/js/auth.js?v=20261210-8"></script>
-<script src="assets/js/forge.js?v=20261210-8"></script>
-<script src="assets/js/app.js?v=20261210-8"></script>
-<script src="assets/js/cs-bot.js?v=20261210-8"></script>
+<script src="assets/js/data.js?v=20261210-9"></script>
+<script src="assets/js/config.js?v=20261210-9"></script>
+<script src="assets/js/auth.js?v=20261210-9"></script>
+<script src="assets/js/forge.js?v=20261210-9"></script>
+<script src="assets/js/app.js?v=20261210-9"></script>
+<script src="assets/js/cs-bot.js?v=20261210-9"></script>
 </body>
 </html>
