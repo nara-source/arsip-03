@@ -44,7 +44,7 @@ Langkah mendapatkan Client ID (yang harus dilakukan Karina / pemilik website):
    - `https://narastore.sbmedia.my.id`
    - `http://localhost:8000` (untuk tes lokal)
 5. Salin Client ID yang berbentuk `<angka>-<huruf>.apps.googleusercontent.com` dan tempel ke `assets/js/config.js` menggantikan string kosong.
-6. Push perubahan ke GitHub, lalu uji tombol Google di `https://narastore.sbmedia.my.id/login.html`.
+6. Push perubahan ke GitHub, lalu uji tombol Google di `https://narastore.sbmedia.my.id/login`.
 
 ## Struktur File
 
