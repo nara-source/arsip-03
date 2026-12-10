@@ -315,3 +315,24 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .pay-row:last-child { border-bottom: none; }
 .pay-row span { color: var(--muted); }
 .pay-row b { text-align: right; }
+
+/* ---------- Akun Saya & Jualan Saya ---------- */
+.akun-card { display: flex; gap: 16px; align-items: center; }
+.akun-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: none; }
+.akun-code-big { font-size: 1.5rem; padding: 10px 22px; letter-spacing: .08em; }
+.account-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.drawer-code { color: var(--indigo); font-weight: 700; font-size: .8rem; }
+.jualan-item { display: flex; gap: 14px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fff; }
+.jualan-thumb { width: 84px; height: 64px; object-fit: cover; border-radius: 10px; flex: none; background: #eef2ff; }
+.jualan-info { flex: 1; min-width: 0; }
+.jualan-info b { display: block; }
+.jualan-info span { color: var(--muted); font-size: .85rem; }
+.jualan-status { display: inline-block; font-size: .8rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-top: 4px; }
+.jualan-status.aktif { background: #dcfce7; color: #166534; }
+.jualan-status.pending { background: #fef3c7; color: #92400e; }
+.jualan-status.ditolak { background: #fee2e2; color: #991b1b; }
+.jualan-actions { display: flex; gap: 8px; flex: none; }
+@media (max-width: 640px) {
+  .jualan-item { flex-wrap: wrap; }
+  .jualan-actions { width: 100%; }
+}
