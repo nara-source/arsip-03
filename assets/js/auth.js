@@ -373,6 +373,17 @@ function renderAuth() {
 document.addEventListener("DOMContentLoaded", function () {
   renderAuth();
   initGoogleSignIn();
+  // Status penjual disinkronkan dari server di setiap halaman yang
+  // dibuka saat login, supaya status lama yang tersimpan di browser
+  // (mis. dari sebelum pendaftaran disetujui) langsung terganti.
+  var _u = getNaraUser();
+  if (_u && _u.email && typeof naraSyncSellerFromServer === "function") {
+    try {
+      naraSyncSellerFromServer(_u.email).then(function () {
+        document.dispatchEvent(new CustomEvent("nara-seller-synced"));
+      });
+    } catch (e) {}
+  }
   // Kalau halaman login dibuka tanpa parameter next (misalnya dari
   // tombol "Masuk dengan Google" di header), simpan halaman terakhir
   // dari referrer supaya setelah login kembali ke sana.
