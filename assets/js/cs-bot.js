@@ -82,7 +82,7 @@ var CS_BOT_KNOWLEDGE = [
     link: { text: "Lihat Katalog", href: "katalog" }
   },
   {
-    keys: ["metode pembayaran", "cara bayar", "pembayaran", "qris", "transfer", "tripay", "e-wallet", "gopay", "ovo", "dana", "bayar"],
+    keys: ["metode pembayaran", "cara bayar", "pembayaran", "transfer", "bayar"],
     answer: "Pembayaran di Nara Store diatur langsung antara pembeli dan penjual — tidak ada metode pembayaran marketplace. Setelah pesanan dibuat di checkout, hubungi penjual untuk pembayaran (kontak penjual tampil di halaman pesanan berhasil dibuat). Kalau tidak percaya transaksi langsung, Anda bisa memakai rekber: admin menjadi perantara dengan fee Rp5.000 per transaksi.",
     link: { text: "Baca FAQ Rekber", href: "bantuan" }
   },

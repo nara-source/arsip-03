@@ -21,25 +21,25 @@ var NARA_UPLOAD_STATE = { uploading: false, current: null, totalBytes: 0, doneBy
 function forgeConfigured() {
   return typeof FORGE_URL === "string" && FORGE_URL.replace(/\/$/, "") !== ""
     && typeof FORGE_ANON_KEY === "string" && FORGE_ANON_KEY.trim() !== ""
-    && typeof FORGE_BUCKET === "string" && FORGE_BUCKET.trim() !== "";
+    && typeof FORGE_STORE === "string" && FORGE_STORE.trim() !== "";
 }
-function forgeBaseUrl() {
+function forgeApiHost() {
   return String(typeof FORGE_URL !== "undefined" ? FORGE_URL : "").replace(/\/$/, "");
 }
-function forgeBucketName() {
-  return String(typeof FORGE_BUCKET !== "undefined" ? FORGE_BUCKET : "product_images").trim() || "product_images";
+function forgeStoreName() {
+  return String(typeof FORGE_STORE !== "undefined" ? FORGE_STORE : "product_images").trim() || "product_images";
 }
 function forgeAnonKey() {
   return String(typeof FORGE_ANON_KEY !== "undefined" ? FORGE_ANON_KEY : "").trim();
 }
-// ---------- API Forgebase (pola yang benar, terverifikasi) ----------
+// ---------- API server (pola yang benar, terverifikasi) ----------
 // Base REST: <FORGE_URL>/api/v1/nara-store
 // Auth: dua header sekaligus dengan anon key yang sama — apikey dan
 // Authorization Bearer. Operasi per baris HARUS pakai filter query
 // (?id=eq.<uuid>), BUKAN path /<id> (itu selalu 404).
 // Respons dibungkus {"data": [...], "count": N} — bukan array langsung.
 function forgeApiBase() {
-  return forgeBaseUrl() + "/api/v1/nara-store";
+  return forgeApiHost() + "/api/v1/nara-store";
 }
 function forgeTablesUrl(table) {
   return forgeApiBase() + "/tables/" + table;
@@ -71,7 +71,7 @@ function forgeSortByCreatedDesc(rows) {
   });
 }
 function forgePublicUrl(path) {
-  return forgeBaseUrl() + "/s3/v1/nara-store/" + forgeBucketName() + "/" + path;
+  return forgeApiHost() + "/s3/v1/nara-store/" + forgeStoreName() + "/" + path;
 }
 function naraUploadFileLabel(file) {
   return file.name + " (" + naraUploadFormatSize(file.size) + ")";
@@ -93,7 +93,7 @@ function naraUploadSafeName(name) {
 }
 
 // ---------- Upload satu file (XHR, progress nyata) ----------
-// Upload S3: PUT ke /s3/v1/nara-store/<bucket>/<nama-file> dengan
+// Upload: PUT ke /s3/v1/nara-store/product_images/<nama-file> dengan
 // header apikey. CATATAN: cara ini belum terverifikasi berhasil dari
 // browser — kalau gagal, file ditandai "failed" di form dan penjual
 // bisa mengulang upload file itu; listing TIDAK disimpan diam-diam
@@ -103,7 +103,7 @@ function forgeUploadImage(file, onProgress) {
     var path = "listings/" + Date.now() + "-" + Math.floor(Math.random() * 1000000) + "-" + naraUploadSafeName(file.name);
     var xhr = new XMLHttpRequest();
     NARA_UPLOAD_STATE.xhr = xhr;
-    xhr.open("PUT", forgeBaseUrl() + "/s3/v1/nara-store/" + forgeBucketName() + "/" + path, true);
+    xhr.open("PUT", forgeApiHost() + "/s3/v1/nara-store/" + forgeStoreName() + "/" + path, true);
     xhr.setRequestHeader("apikey", forgeAnonKey());
     xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
     xhr.upload.onprogress = function (e) {
@@ -156,7 +156,7 @@ function naraReadFileLocal(file, onProgress) {
 }
 
 // ---------- Simpan listing (tabel listings) ----------
-// POST /api/v1/nara-store/tables/listings → 201, mengembalikan baris
+// POST /api/v1/nara-store/tables/listings menghasilkan 201 dan mengembalikan baris
 // baru. Field yang dikirim hanya yang ada kolomnya di tabel (tanpa
 // hargaCoret/badge). data dikembalikan sebagai array supaya pemanggil
 // (app.js) bisa membaca data[0].id seperti sebelumnya.
