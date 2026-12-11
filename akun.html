@@ -194,7 +194,7 @@
     if (!el) { return; }
     var list = getMyListings();
     if (!list.length) {
-      el.innerHTML = '<div class="empty"><b>Anda belum memasang listing</b>Pasang listing pertama Anda dan jangkau ribuan pembeli.<br><a class="btn btn-primary" href="jual" style="margin-top:16px">Jual Website</a></div>';
+      el.innerHTML = '<div class="empty"><b>Anda belum memasang listing</b>Pasang listing pertama Anda agar tampil di katalog.<br><a class="btn btn-primary" href="jual" style="margin-top:16px">Jual Website</a></div>';
       return;
     }
     el.innerHTML = list.map(function (l) {
