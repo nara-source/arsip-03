@@ -9,11 +9,11 @@ Marketplace website siap pakai berbahasa Indonesia (harga dalam Rupiah). Situs s
 ## Fitur
 
 - **Beranda** (`index.html`) — hero, pencarian, kategori, listing unggulan, cara kerja, testimoni
-- **Katalog** (`katalog.html`) — semua listing dengan pencarian, filter kategori, filter harga, dan sorting (terlaris, rating, termurah, termahal)
+- **Katalog** (`katalog.html`) — semua listing dengan pencarian, filter kategori, filter harga, dan sorting (termurah, termahal)
 - **Detail** (`detail.html?id=...`) — deskripsi, fitur, teknologi, harga, tombol Beli Sekarang & Tambah ke Keranjang
-- **Jual Website** (`jual.html`) — wajib login Google + centang persetujuan Aturan Penjual; form pasang listing (nama, kategori, harga, deskripsi, teknologi, link demo bebas + link tambahan, upload gambar produk maks. 5 gambar @ 5 MB dengan progress nyata; tombol Pasang Listing nonaktif selama upload berjalan); listing tersimpan di Forgebase kalau sudah dikonfigurasi, kalau belum tersimpan lokal di `localStorage` dan langsung tampil di katalog
+- **Jual Website** (`jual.html`) — wajib login Google + centang persetujuan Aturan Penjual; form pasang listing (nama, kategori, harga, deskripsi, teknologi, link demo bebas + link tambahan, upload gambar produk maks. 5 gambar @ 5 MB dengan progress nyata; tombol Pasang Listing nonaktif selama upload berjalan); listing tersimpan di tabel `listings` Forgebase dan langsung tampil di katalog
 - **Keranjang** (`keranjang.html`) — tambah/hapus item (satu website cukup dibeli satu kali), ringkasan subtotal (tanpa biaya tambahan); item yang listingnya sudah dihapus atau sudah terjual otomatis dihapus dari keranjang
-- **Checkout** (`checkout.html`) — WAJIB login Google (kalau belum login tampil gate login dan tombol Buat Pesanan nonaktif); nama dan email pembeli mengikuti akun Google yang login, plus nomor WhatsApp dan kota; tombol Buat Pesanan (tanpa pembayaran marketplace — pembayaran dan pengiriman file diatur langsung antara pembeli dan penjual), ringkasan order + nomor order unik (format `NS-2026-XXXXXX`); pesanan tersimpan ke riwayat pesanan dan ke tabel `orders` di Forgebase kalau sudah dikonfigurasi, dan penjual diberitahu lewat notifikasi
+- **Checkout** (`checkout.html`) — WAJIB login Google (kalau belum login tampil gate login dan tombol Buat Pesanan nonaktif); nama dan email pembeli mengikuti akun Google yang login, plus nomor WhatsApp dan kota; tombol Buat Pesanan (tanpa pembayaran marketplace — pembayaran dan pengiriman file diatur langsung antara pembeli dan penjual), ringkasan order + nomor order unik (format `NS-2026-XXXXXX`); pesanan tersimpan ke riwayat pesanan dan ke tabel `orders` di Forgebase, dan penjual diberitahu lewat notifikasi
 - **Login Google** (`login.html`) — Google Identity Services (lihat panduan Client ID di bawah)
 - **Aturan Penjual** (`aturan-penjual.html`) — syarat jadi penjual, verifikasi, kewajiban, larangan, harga & pembayaran langsung ke penjual, pengiriman maks. 1x24 jam, garansi revisi minor 7 hari, refund & sengketa, sanksi, banding/lapor
 - **Pesanan Saya** (`pesanan.html`) — WAJIB login Google; riwayat pesanan milik akun yang login (difilter berdasarkan email akun), lacak pesanan dengan pencarian nomor order, status pesanan (Menunggu pembayaran → Pembayaran diterima → File dikirim → Selesai, atau Dibatalkan); pembeli bisa membatalkan pesanan yang belum dibayar dan mengonfirmasi file sudah diterima; pesanan dibaca dari Forgebase dulu supaya statusnya terlihat di perangkat mana pun
@@ -23,7 +23,7 @@ Marketplace website siap pakai berbahasa Indonesia (harga dalam Rupiah). Situs s
 - **Tentang Kami** (`tentang.html`) — profil, keunggulan, dan statistik Nara Store
 - **Syarat & Ketentuan** (`syarat-ketentuan.html`), **Kebijakan Privasi** (`kebijakan-privasi.html`), **Kebijakan Refund** (`kebijakan-refund.html`) — masing-masing halaman terpisah
 - **Bot CS otomatis** — widget chat mengambang di pojok kanan bawah SEMUA halaman (`assets/js/cs-bot.js`, tanpa backend, pencocokan kata kunci). Menjawab seputar cara membeli/menjual, login Google, harga, pembayaran langsung ke penjual, pengiriman, garansi, aturan penjual, refund, lacak pesanan, katalog, dan keamanan akun. Ada tombol balasan cepat. Jika tidak tahu, bot jujur mengatakan tidak tahu dan mengarahkan ke email CS. Hal sangat mendesak (sudah bayar tapi file tidak diterima, akun diretas/dicuri, penipuan, malware) langsung diarahkan ke [support@sbmedia.my.id](mailto:support@sbmedia.my.id) dengan link mailto.
-- **12 listing contoh** realistis (Rp 350.000 – Rp 4.900.000) dengan rating, jumlah terjual, teknologi, dan badge Terlaris / Baru / Promo
+- **Katalog dari Forgebase** — produk tidak disimpan di kode; beranda, katalog, dan detail membaca listing dari tabel `listings` Forgebase, jadi listing yang dipasang penjual langsung tampil untuk semua pengunjung
 
 Setiap halaman adalah file `.html` terpisah dengan URL sendiri — bukan satu halaman yang ditumpuk. Semua halaman memakai header/nav dan footer yang sama, dengan link ke semua halaman di atas (tidak ada link mati `#`).
 
@@ -31,13 +31,13 @@ Setiap halaman adalah file `.html` terpisah dengan URL sendiri — bukan satu ha
 
 Modern dan profesional, responsif untuk mobile. Warna utama indigo/violet dengan aksen amber, header sticky, kartu produk rapi. Semua logo dan ikon memakai **SVG inline / teks / CSS — nol emoji** di seluruh kode, termasuk favicon (`favicon.svg`) dan tombol Bot CS.
 
-## Login Google (OAuth) — cara mendapatkan Client ID
+## Login Google (OAuth)
 
-Login memakai Google Identity Services (GIS). File `assets/js/config.js` berisi `GOOGLE_CLIENT_ID = ""` (kosong) dan `assets/js/auth.js` mengurus init GIS, decode JWT credential, dan menyimpan user (nama, email, foto) ke `localStorage` key `nara_user`. Status login tampil di header semua halaman: belum login → tombol "Masuk dengan Google"; sudah login → nama + avatar/inisial + tombol "Keluar".
+Login memakai Google Identity Services (GIS) dan **sudah aktif**: `GOOGLE_CLIENT_ID` di `assets/js/config.js` sudah terisi (project Google Cloud "Nara Store", consent External dan sudah dipublish ke Production supaya bisa dipakai banyak orang). `assets/js/auth.js` mengurus init GIS, decode JWT credential, dan menyimpan user (nama, email, foto) ke `localStorage` key `nara_user`. Status login tampil di header semua halaman: belum login → tombol "Masuk dengan Google"; sudah login → nama + avatar/inisial + tombol "Keluar".
 
-**Tanpa Client ID yang valid, tombol Google tidak akan jalan.** Situs ini sengaja tidak pura-pura login berhasil tanpa Google: `login.html` menampilkan pesan jujur "Login Google belum dikonfigurasi". **Login wajib untuk membeli dan menjual.** Melihat-lihat katalog dan detail website tetap bisa tanpa login; keranjang juga bisa dilihat tanpa login. Setelah masuk, pengguna kembali ke halaman terakhir yang dilihatnya.
+**Login wajib untuk membeli dan menjual.** Melihat-lihat katalog dan detail website tetap bisa tanpa login; keranjang juga bisa dilihat tanpa login. Setelah masuk, pengguna kembali ke halaman terakhir yang dilihatnya.
 
-Langkah mendapatkan Client ID (yang harus dilakukan Karina / pemilik website):
+Cara Client ID itu dibuat (sudah selesai, dicatat sebagai referensi):
 
 1. Buka Google Cloud Console: https://console.cloud.google.com/ — buat project baru (misal "Nara Store").
 2. Menu **APIs & Services → OAuth consent screen**: pilih User Type "External", isi nama aplikasi "Nara Store", user support email, dan developer contact email `support@sbmedia.my.id`, lalu simpan.
@@ -49,11 +49,16 @@ Langkah mendapatkan Client ID (yang harus dilakukan Karina / pemilik website):
 6. Push perubahan ke GitHub, lalu uji tombol Google di `https://narastore.sbmedia.my.id/login`.
 
 
-## Forgebase (pengganti Supabase) — upload gambar & simpan listing
+## Forgebase — backend Nara Store
 
-- Konfigurasi ada di `assets/js/config.js`: `FORGE_URL = "https://forgebase.sbmedia.my.id"`, `FORGE_ANON_KEY = ""` (isi dengan anon public key project Nara Store dari console Forgebase), `FORGE_BUCKET = "product_images"`.
-- Upload gambar memakai `assets/js/forge.js` dengan `XMLHttpRequest` + `upload.onprogress` (progress nyata 0–100% per file dan total). Tombol "Pasang Listing" dinonaktifkan selama upload masih berjalan, supaya submit tidak mendahului upload.
-- Kalau `FORGE_ANON_KEY` masih kosong, situs JUJUR: gambar hanya disimpan sebagai preview lokal sementara dan listing tersimpan lokal di `localStorage` — tidak pura-pura ter-upload ke server. Begitu anon key diisi, upload ke Forgebase Storage (`POST /storage/v1/object/{bucket}/{path}`) dan simpan listing ke tabel `listings` (`POST /rest/v1/listings`) jalan tanpa ubah form.
+Semua data Nara Store disimpan di Forgebase (project "Nara Store", ref `nara-store`): listing, pesanan, dan data penjual. Produk tidak disimpan di kode website.
+
+- Konfigurasi ada di `assets/js/config.js` dan sudah terisi: `FORGE_URL = "https://forgebase.sbmedia.my.id"`, `FORGE_ANON_KEY` (anon public key project Nara Store), `FORGE_STORE = "product_images"` (bucket gambar produk, publik untuk dibaca).
+- Tabel dibaca/ditulis lewat API tabel Forgebase: `GET/POST https://forgebase.sbmedia.my.id/api/v1/nara-store/tables/<tabel>`, ubah/hapus per baris dengan `PATCH/DELETE .../tables/<tabel>?id=eq.<uuid>`. Auth memakai dua header sekaligus dengan anon key yang sama: `apikey` dan `Authorization: Bearer`.
+  - `listings` — nama, kategori, harga, deskripsi, teknologi, demo_link, link_tambahan, gambar, penjual, penjual_email. Beranda, katalog, dan detail membaca tabel ini.
+  - `orders` — no, pembeli_nama, pembeli_email, items, total, metode, status, tanggal, wa, kota.
+  - `sellers` — email, kode_unik, status, tanggal_bayar, berlaku_sampai, nama_toko.
+- Upload gambar memakai `assets/js/forge.js` dengan `XMLHttpRequest` + `upload.onprogress` (progress nyata 0–100% per file dan total) ke endpoint S3 Forgebase: `PUT https://forgebase.sbmedia.my.id/s3/v1/nara-store/product_images/listings/<nama-file>` dengan header `apikey`. Tombol "Pasang Listing" dinonaktifkan selama upload masih berjalan, dan submit diblokir kalau ada gambar yang gagal diunggah (pesan menyebut nama file yang gagal) — listing tidak tersimpan diam-diam tanpa gambarnya.
 - Link demo dan link tambahan di form jual bertipe teks bebas — link apa pun diterima, tidak diblokir dan tidak difilter domainnya. Di halaman detail, link tampil sebagai tombol "Lihat Demo" / "Link Tambahan" (target `_blank`).
 
 ## Struktur File
@@ -80,9 +85,9 @@ nara-store/
 └── assets/
     ├── css/style.css
     └── js/
-        ├── data.js      # 12 listing contoh + kategori
-        ├── app.js       # render listing, keranjang (localStorage), detail, jual, checkout, pesanan
-        ├── config.js    # GOOGLE_CLIENT_ID (isi dulu — lihat panduan di atas)
+        ├── data.js      # kategori + pemetaan listing dari Forgebase (produk tidak disimpan di kode)
+        ├── app.js       # render listing, keranjang, detail, jual, checkout, pesanan
+        ├── config.js    # GOOGLE_CLIENT_ID + konfigurasi Forgebase (sudah terisi)
         ├── auth.js      # login/logout Google, status header
         ├── forge.js     # upload gambar + simpan/baca data (listings, orders, sellers)
         ├── pesanan.js   # pesanan & notifikasi: sinkronisasi status, Pesanan Masuk, lonceng
@@ -112,5 +117,5 @@ Atau cukup buka `index.html` langsung di browser (fitur `localStorage` tetap jal
 ## Catatan
 
 - Checkout memakai pembayaran langsung antara pembeli dan penjual (bukan payment gateway marketplace): pembeli membuat pesanan, lalu menghubungi penjual untuk membayar; tidak ada biaya layanan.
-- Listing yang dipasang lewat form Jual tersimpan di `localStorage` browser masing-masing kalau Forgebase belum dikonfigurasi, jadi hanya terlihat di browser yang sama. Pesanan dibaca dari Forgebase dulu kalau tersedia, supaya status pesanan terlihat di perangkat mana pun; nomor WhatsApp pembeli hanya tersimpan di perangkat tempat pesanan dibuat (tabel orders belum punya kolom untuk itu).
+- Listing yang dipasang lewat form Jual tersimpan di tabel `listings` Forgebase dan tampil di katalog untuk semua pengunjung. Pesanan dibaca dari Forgebase dulu supaya status pesanan terlihat di perangkat mana pun; nomor WhatsApp dan kota pembeli tersimpan di tabel `orders` (kolom `wa` dan `kota`) dan tampil di Pesanan Masuk penjual.
 - Tidak ada biaya layanan: total yang dibayar pembeli = harga listing; pembayaran diatur langsung antara pembeli dan penjual.
