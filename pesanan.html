@@ -89,7 +89,7 @@
       <li><b>Menunggu pembayaran</b> — pesanan dibuat (format NS-2026-XXXXXX). Selesaikan pembayaran langsung ke penjual sesuai instruksi saat checkout. Pesanan yang belum dibayar masih bisa Anda batalkan.</li>
       <li><b>Pembayaran diterima</b> — penjual menyiapkan file dan panduan instalasi.</li>
       <li><b>File dikirim</b> — maks. 1x24 jam setelah pembayaran.</li>
-      <li><b>Selesai</b> — file diterima dan garansi revisi minor 7 hari mulai berjalan.</li>
+      <li><b>Selesai</b> — file sudah diterima pembeli.</li>
     </ol>
     <p style="margin-top:12px">File belum diterima setelah 1x24 jam? Hubungi CS kami di <a href="mailto:support@sbmedia.my.id" style="color:var(--indigo);font-weight:700">support@sbmedia.my.id</a> dan sertakan nomor pesanan Anda.</p>
   </div>
@@ -116,8 +116,8 @@
 <script src="assets/js/auth.js?v=20261211-3"></script>
 <script src="assets/js/forge.js?v=20261211-3"></script>
 <script src="assets/js/pesanan.js?v=20261211-3"></script>
-<script src="assets/js/app.js?v=20261211-3"></script>
-<script src="assets/js/cs-bot.js?v=20261211-3"></script>
+<script src="assets/js/app.js?v=20261211-4"></script>
+<script src="assets/js/cs-bot.js?v=20261211-4"></script>
 <script>
 (function () {
   function fmtIDR(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
@@ -157,9 +157,9 @@
       if (st === "Menunggu pembayaran") {
         actions = '<div class="order-actions"><button type="button" class="btn btn-outline btn-sm" data-batal="' + escHtml(o.no) + '" style="color:#dc2626">Batalkan Pesanan</button></div>';
       } else if (st === "File dikirim") {
-        actions = '<div class="order-actions"><button type="button" class="btn btn-primary btn-sm" data-terima="' + escHtml(o.no) + '">File Sudah Diterima</button><p class="muted" style="font-size:.85rem">Klik kalau file sudah Anda terima dan sesuai — pesanan jadi Selesai dan garansi revisi minor 7 hari mulai berjalan.</p></div>';
+        actions = '<div class="order-actions"><button type="button" class="btn btn-primary btn-sm" data-terima="' + escHtml(o.no) + '">File Sudah Diterima</button><p class="muted" style="font-size:.85rem">Klik kalau file sudah Anda terima dan sesuai — pesanan jadi Selesai.</p></div>';
       } else if (st === "Selesai") {
-        actions = '<p class="muted" style="font-size:.88rem;margin-top:10px">Pesanan selesai. Garansi revisi minor berlaku 7 hari sejak file diterima.</p>';
+        actions = '<p class="muted" style="font-size:.88rem;margin-top:10px">Pesanan selesai. Kalau ada yang perlu dibicarakan soal file, hubungi penjual langsung.</p>';
       } else if (st === "Dibatalkan") {
         actions = '<p class="muted" style="font-size:.88rem;margin-top:10px">Pesanan ini dibatalkan. Kalau Anda sudah sempat membayar, segera hubungi penjual atau email CS dengan nomor pesanan ini.</p>';
       }
