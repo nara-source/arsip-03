@@ -8,14 +8,14 @@ Marketplace website siap pakai berbahasa Indonesia (harga dalam Rupiah). Situs s
 
 ## Fitur
 
-- **Beranda** (`index.html`) — hero, pencarian, kategori, listing unggulan, cara kerja, testimoni
+- **Beranda** (`index.html`) — hero, pencarian, kategori, listing unggulan, cara kerja
 - **Katalog** (`katalog.html`) — semua listing dengan pencarian, filter kategori, filter harga, dan sorting (termurah, termahal)
 - **Detail** (`detail.html?id=...`) — deskripsi, fitur, teknologi, harga, tombol Beli Sekarang & Tambah ke Keranjang
 - **Jual Website** (`jual.html`) — wajib login Google + centang persetujuan Aturan Penjual; form pasang listing (nama, kategori, harga, deskripsi, teknologi, link demo bebas + link tambahan, upload gambar produk maks. 5 gambar @ 5 MB dengan progress nyata; tombol Pasang Listing nonaktif selama upload berjalan); listing tersimpan di tabel `listings` Forgebase dan langsung tampil di katalog
 - **Keranjang** (`keranjang.html`) — tambah/hapus item (satu website cukup dibeli satu kali), ringkasan subtotal (tanpa biaya tambahan); item yang listingnya sudah dihapus atau sudah terjual otomatis dihapus dari keranjang
 - **Checkout** (`checkout.html`) — WAJIB login Google (kalau belum login tampil gate login dan tombol Buat Pesanan nonaktif); nama dan email pembeli mengikuti akun Google yang login, plus nomor WhatsApp dan kota; tombol Buat Pesanan (tanpa pembayaran marketplace — pembayaran dan pengiriman file diatur langsung antara pembeli dan penjual), ringkasan order + nomor order unik (format `NS-2026-XXXXXX`); pesanan tersimpan ke riwayat pesanan dan ke tabel `orders` di Forgebase, dan penjual diberitahu lewat notifikasi
 - **Login Google** (`login.html`) — Google Identity Services (lihat panduan Client ID di bawah)
-- **Aturan Penjual** (`aturan-penjual.html`) — syarat jadi penjual, verifikasi, kewajiban, larangan, harga & pembayaran langsung ke penjual, pengiriman maks. 1x24 jam, garansi revisi minor 7 hari, refund & sengketa, sanksi, banding/lapor
+- **Aturan Penjual** (`aturan-penjual.html`) — syarat jadi penjual, verifikasi, kewajiban, larangan, harga & pembayaran langsung ke penjual, pengiriman maks. 1x24 jam, refund & sengketa, sanksi, banding/lapor
 - **Pesanan Saya** (`pesanan.html`) — WAJIB login Google; riwayat pesanan milik akun yang login (difilter berdasarkan email akun), lacak pesanan dengan pencarian nomor order, status pesanan (Menunggu pembayaran → Pembayaran diterima → File dikirim → Selesai, atau Dibatalkan); pembeli bisa membatalkan pesanan yang belum dibayar dan mengonfirmasi file sudah diterima; pesanan dibaca dari Forgebase dulu supaya statusnya terlihat di perangkat mana pun
 - **Akun Saya** (`akun.html`) — profil, kode unik penjual, status pendaftaran penjual, Jualan Saya, dan **Pesanan Masuk**: pesanan dari pembeli untuk listing penjual, lengkap dengan kontak pembeli; penjual bisa mengonfirmasi pembayaran, mengirim file, menyelesaikan, atau membatalkan pesanan dari sini
 - **Notifikasi** (`assets/js/pesanan.js`) — lonceng di header (di samping ikon keranjang) + menu Notifikasi di drawer, dengan badge jumlah belum dibaca; penjual diberitahu saat ada pesanan baru, pembeli diberitahu saat status pesanannya berubah; notifikasi tidak duplikat
