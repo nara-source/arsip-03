@@ -93,12 +93,12 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["garansi", "revisi", "jaminan"],
-    answer: "Setiap pembelian disertai garansi revisi minor 7 hari sejak file diterima. Revisi minor mencakup perbaikan bug yang menghambat instalasi atau fungsi utama yang sudah dijanjikan di deskripsi. Revisi minor tidak mencakup penambahan fitur baru atau perubahan desain besar.",
+    answer: "Tidak ada garansi khusus dari Nara Store. Kalau ada yang perlu direvisi atau dibantu setelah membeli, bicarakan langsung dengan penjualnya.",
     link: { text: "Baca Kebijakan Refund", href: "kebijakan-refund" }
   },
   {
     keys: ["aturan penjual", "syarat penjual", "ketentuan penjual", "larangan penjual"],
-    answer: "Aturan Penjual Nara Store antara lain: deskripsi harus jujur, source code harus asli milik sendiri dan tidak melanggar hak cipta, dilarang menjual website bajakan/crack, phishing, malware, judi, dan konten ilegal, file dikirim maks. 1x24 jam, garansi revisi minor 7 hari, dan biaya pendaftaran penjual Rp15.000 untuk 1 tahun. Pelanggaran bisa berujung peringatan, listing dihapus, akun dibekukan, sampai diblokir permanen.",
+    answer: "Aturan Penjual Nara Store antara lain: deskripsi harus jujur, source code harus asli milik sendiri dan tidak melanggar hak cipta, dilarang menjual website bajakan/crack, phishing, malware, judi, dan konten ilegal, file dikirim maks. 1x24 jam dan biaya pendaftaran penjual Rp15.000 untuk 1 tahun. Pelanggaran bisa berujung peringatan, listing dihapus, akun dibekukan, sampai diblokir permanen.",
     link: { text: "Baca Aturan Penjual", href: "aturan-penjual" }
   },
   {
@@ -133,7 +133,7 @@ var CS_BOT_KNOWLEDGE = [
   },
   {
     keys: ["file diterima", "konfirmasi file", "sudah terima file", "file sudah diterima", "terima file"],
-    answer: "Kalau status pesanan Anda \"File dikirim\" dan file sudah diterima serta sesuai, klik \"File Sudah Diterima\" di halaman Pesanan Saya. Pesanan berubah jadi Selesai dan garansi revisi minor 7 hari mulai berjalan. Kalau file belum diterima padahal status sudah \"File dikirim\", segera hubungi penjual atau email CS — itu hal mendesak.",
+    answer: "Kalau status pesanan Anda \"File dikirim\" dan file sudah diterima serta sesuai, klik \"File Sudah Diterima\" di halaman Pesanan Saya. Pesanan berubah jadi Selesai. Kalau file belum diterima padahal status sudah \"File dikirim\", segera hubungi penjual atau email CS — itu hal mendesak.",
     link: { text: "Buka Pesanan Saya", href: "pesanan" }
   },
   {
@@ -196,7 +196,7 @@ function findBotReply(input) {
   if (best) { return { urgent: false, text: best.answer, link: best.link }; }
   return {
     urgent: false,
-    text: "Maaf, saya belum tahu jawaban untuk pertanyaan itu. Bot CS ini hanya bisa menjawab seputar Nara Store: cara membeli, cara menjual, biaya pendaftaran penjual, rekber, login Google, harga dan pembayaran langsung, pengiriman file, garansi, aturan penjual, refund, lacak pesanan, pesanan masuk dan notifikasi, katalog, dan keamanan akun. Untuk pertanyaan di luar itu, silakan email CS di support@sbmedia.my.id — tim manusia akan membantu Anda."
+    text: "Maaf, saya belum tahu jawaban untuk pertanyaan itu. Bot CS ini hanya bisa menjawab seputar Nara Store: cara membeli, cara menjual, biaya pendaftaran penjual, rekber, login Google, harga dan pembayaran langsung, pengiriman file, aturan penjual, refund, lacak pesanan, pesanan masuk dan notifikasi, katalog, dan keamanan akun. Untuk pertanyaan di luar itu, silakan email CS di support@sbmedia.my.id — tim manusia akan membantu Anda."
   };
 }
 
@@ -281,7 +281,7 @@ function csBotInitWidget() {
     var v = inp.value.trim();
     if (v) { csBotAsk(v); }
   });
-  csBotAddMessage("Halo! Saya Bot CS Nara Store. Saya bisa menjawab seputar cara membeli, cara menjual, biaya pendaftaran penjual, rekber, login Google, pembayaran, pengiriman file, garansi, aturan penjual, refund, dan lacak pesanan. Silakan pilih balasan cepat di bawah atau tulis pertanyaan Anda.", "bot");
+  csBotAddMessage("Halo! Saya Bot CS Nara Store. Saya bisa menjawab seputar cara membeli, cara menjual, biaya pendaftaran penjual, rekber, login Google, pembayaran, pengiriman file, aturan penjual, refund, dan lacak pesanan. Silakan pilih balasan cepat di bawah atau tulis pertanyaan Anda.", "bot");
 }
 if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", csBotInitWidget);

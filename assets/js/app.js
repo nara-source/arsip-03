@@ -313,7 +313,7 @@ function renderSellerPanel() {
           <h3>Teknologi</h3>
           <div class="tech">${(l.teknologi || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
           <h3>Yang Anda Dapatkan</h3>
-          <ul class="check-list"><li>Source code lengkap</li><li>Panduan instalasi &amp; deployment</li><li>File desain &amp; aset</li><li>Garansi revisi minor 7 hari</li></ul>
+          <ul class="check-list"><li>Source code lengkap</li><li>Panduan instalasi &amp; deployment</li><li>File desain &amp; aset</li></ul>
         </div>
       </div>
       <aside class="panel price-box">
@@ -329,7 +329,7 @@ function renderSellerPanel() {
         <div class="trust">
           <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg> Pembayaran langsung ke penjual</span>
           <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg> File dikirim maks. 1x24 jam</span>
-          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg> Dukungan purna jual 7 hari</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg> Bantuan dibicarakan langsung dengan penjual</span>
         </div>
       </aside>`;
       detailWrap.querySelectorAll("[data-detail-img]").forEach(function (btn) {
