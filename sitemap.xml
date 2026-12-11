@@ -3,18 +3,6 @@
   <url><loc>https://narastore.sbmedia.my.id/</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://narastore.sbmedia.my.id/katalog</loc><lastmod>2026-12-10</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://narastore.sbmedia.my.id/jual</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=toko-fashion</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=landing-kopi</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=company-konsultan</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=blog-travel</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=website-sekolah</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=undangan-digital</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=website-klinik</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=saas-dashboard</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=portofolio-fotografer</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=website-restoran</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=marketplace-umkm</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://narastore.sbmedia.my.id/detail?id=website-properti</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://narastore.sbmedia.my.id/keranjang</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://narastore.sbmedia.my.id/checkout</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://narastore.sbmedia.my.id/login</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
@@ -26,4 +14,64 @@
   <url><loc>https://narastore.sbmedia.my.id/syarat-ketentuan</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://narastore.sbmedia.my.id/kebijakan-privasi</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://narastore.sbmedia.my.id/kebijakan-refund</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=cc47dfdd-ae09-4900-ba8d-9e9052f0b29e</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=99043de5-d550-476f-9dc6-939224ee05ee</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=2a46ee45-cd4e-4415-84e3-c41fd9e2f6dd</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=1e1efb7e-165f-4900-bcf7-f15b2a00e5f7</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=f9809528-a07e-45e4-af5f-a6d1c3f7b39d</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=e05fb291-774b-40ea-b434-594c91fb11eb</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=edc5737a-1407-40e3-8cd0-b8041d3b272d</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=f51e5b0c-c186-4c76-9fa8-407eddb915cc</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=b6bf5361-50d0-4e2a-823d-ea5a942ebd3b</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=fd3960f6-5d41-4d49-86b1-4248dc3c45c4</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=bda6656e-7377-4f5f-b0f6-1859580cc57b</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://narastore.sbmedia.my.id/detail?id=4a693deb-a9e3-4cb9-9288-ef9c23b91386</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
